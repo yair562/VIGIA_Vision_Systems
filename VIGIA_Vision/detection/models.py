@@ -233,6 +233,13 @@ class VisionObservationEnvelope:
     annotated_evidence_path: Optional[str] = None
     vehicle_color_result: Optional[Any] = None
     vehicle_color_results: Tuple[Any, ...] = ()
+    plate_raw_text: Optional[str] = None
+    plate_recognition_result: Optional[Any] = None
+    perspective: str = "FRONTAL"
+    lane_id: Optional[str] = None
+    temporal_snapshot: Optional[Any] = None
+    ocr_stage: Optional[str] = None
+    track_id: Optional[str] = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.vision_result, VisionResult):

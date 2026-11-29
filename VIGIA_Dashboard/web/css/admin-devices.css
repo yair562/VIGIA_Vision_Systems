@@ -1312,6 +1312,22 @@
   font-size: 0.7rem;
 }
 
+.camera-detection-color {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background-color: rgba(56, 189, 248, 0.2);
+  color: #7dd3fc;
+  font-weight: 600;
+  font-size: 0.7rem;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.camera-detection-color--unknown {
+  background-color: rgba(148, 163, 184, 0.2);
+  color: #cbd5e1;
+  border-color: rgba(148, 163, 184, 0.35);
+}
+
 .camera-card-stats {
   display: flex;
   align-items: center;

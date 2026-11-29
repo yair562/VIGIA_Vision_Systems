@@ -40,6 +40,28 @@ _SELECT_CAMERAS_SQL = """
     ORDER BY codigo ASC;
 """
 
+_SELECT_CAMERAS_V006_SQL = """
+    SELECT
+        id_camara,
+        codigo,
+        nombre,
+        uri_stream,
+        activa,
+        perspectiva,
+        carril,
+        perfil_procesamiento
+    FROM camara
+    ORDER BY codigo ASC;
+"""
+
+_CHECK_CAMARA_V006_SQL = """
+    SELECT COUNT(*)
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = 'camara'
+      AND column_name IN ('perspectiva', 'carril', 'perfil_procesamiento');
+"""
+
 _SELECT_AREAS_SQL = """
     SELECT
         id_area_vision,
@@ -89,6 +111,7 @@ class PsycopgTopologyConfigRepository(ITopologyConfigRepository):
         self._connect_timeout = connect_timeout
         self._connection_factory = connection_factory
         self._psycopg2: Any = None
+        self._camara_v006_available: Optional[bool] = None
 
         if self._connection_factory is None:
             try:
@@ -119,21 +142,39 @@ class PsycopgTopologyConfigRepository(ITopologyConfigRepository):
                 f"Fallo al abrir conexión con PostgreSQL para lectura de topología: {type(exc).__name__}"
             ) from exc
 
+    def _detect_camara_v006(self, cur: Any) -> bool:
+        if self._connection_factory is not None:
+            return False
+        if self._camara_v006_available is not None:
+            return self._camara_v006_available
+        try:
+            cur.execute(_CHECK_CAMARA_V006_SQL)
+            row = cur.fetchone()
+            self._camara_v006_available = bool(row and int(row[0]) == 3)
+        except Exception:
+            self._camara_v006_available = False
+        return self._camara_v006_available
+
     def get_cameras(self) -> List[CameraConfigDTO]:
         """
         Consulta todas las cámaras registradas en la tabla ``camara`` y retorna
-        instancias de ``CameraConfigDTO``.
+        instancias de ``CameraConfigDTO`` (compatible con V001–V004 y V006).
         """
         conn = None
         cur = None
         try:
             conn = self._open_connection()
             cur = conn.cursor()
-            cur.execute(_SELECT_CAMERAS_SQL)
+            use_v006 = self._detect_camara_v006(cur)
+            cur.execute(_SELECT_CAMERAS_V006_SQL if use_v006 else _SELECT_CAMERAS_SQL)
             rows = cur.fetchall() or []
             cameras: List[CameraConfigDTO] = []
             for row in rows:
-                id_camara, codigo, nombre, uri_stream, activa = row
+                if use_v006 and len(row) >= 8:
+                    id_camara, codigo, nombre, uri_stream, activa, persp, carril, perfil = row[:8]
+                else:
+                    id_camara, codigo, nombre, uri_stream, activa = row[:5]
+                    persp, carril, perfil = "FRONTAL", None, None
                 cameras.append(
                     CameraConfigDTO(
                         id_camara=id_camara if isinstance(id_camara, UUID) else UUID(str(id_camara)),
@@ -141,6 +182,9 @@ class PsycopgTopologyConfigRepository(ITopologyConfigRepository):
                         nombre=str(nombre),
                         uri_stream=str(uri_stream),
                         activa=bool(activa),
+                        perspectiva=str(persp or "FRONTAL").strip().upper(),
+                        carril=str(carril).strip() if carril else None,
+                        perfil_procesamiento=perfil if isinstance(perfil, dict) else None,
                     )
                 )
             return cameras

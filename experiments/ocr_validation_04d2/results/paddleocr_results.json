@@ -1,0 +1,2406 @@
+{
+  "engine": "PaddleOCR",
+  "engine_version": "3.4.1",
+  "backend": {
+    "python_version": "3.11.1",
+    "paddlepaddle_version": "3.3.1",
+    "cv2_version": "4.10.0",
+    "device": "cpu",
+    "cpu_threads": 4,
+    "enable_mkldnn": false,
+    "mkldnn_note": "Disabled due to PaddlePaddle 3.3.1 Windows oneDNN PIR ArrayAttribute<DoubleAttribute> bug",
+    "text_detection_model_name": "PP-OCRv5_mobile_det",
+    "text_recognition_model_name": "en_PP-OCRv5_mobile_rec",
+    "use_doc_orientation_classify": false,
+    "use_doc_unwarping": false,
+    "use_textline_orientation": false,
+    "model_cache_directory": "c:\\GEST.PROY.TI\\Software\\VIGIA_Vision_Systems\\experiments\\ocr_validation_04d2\\models\\paddleocr"
+  },
+  "ground_truth": {
+    "vehicle_id": "VIGIA-01",
+    "state_theme": "CDMX",
+    "plate_raw": "A42-KRM"
+  },
+  "init_latency_ms": 3809.32,
+  "approved_candidates_results": [
+    {
+      "filename": "candidate_01.jpg",
+      "path": "c:\\GEST.PROY.TI\\Software\\VIGIA_Vision_Systems\\experiments\\live_plate_capture_04d1\\candidate_01.jpg",
+      "dimensions": {
+        "width_px": 134,
+        "height_px": 93,
+        "channels": 3
+      },
+      "runs": 3,
+      "deterministic_across_runs": true,
+      "latency_ms": {
+        "runs": [
+          512.09,
+          305.76,
+          311.79
+        ],
+        "first_run_ms": 512.09,
+        "mean_ms": 376.55,
+        "min_ms": 305.76,
+        "max_ms": 512.09
+      },
+      "raw_detections": [
+        {
+          "text": "A42-KRM",
+          "confidence": 0.996469,
+          "bbox_poly": [
+            [
+              15.0,
+              18.0
+            ],
+            [
+              122.0,
+              26.0
+            ],
+            [
+              118.0,
+              69.0
+            ],
+            [
+              11.0,
+              61.0
+            ]
+          ],
+          "bbox_area_px2": 5661.0
+        }
+      ],
+      "raw_joined_text": "A42-KRM",
+      "mean_confidence": 0.996469,
+      "eval_joined": {
+        "raw_text": "A42-KRM",
+        "normalized_text": "A42KRM",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": true,
+        "levenshtein_normalized": 0,
+        "cer_normalized": 0.0,
+        "exact_match_raw": true,
+        "levenshtein_raw": 0,
+        "cer_raw": 0.0,
+        "edit_ops_normalized": []
+      },
+      "primary_detection_text": "A42-KRM",
+      "primary_detection_confidence": 0.996469,
+      "eval_primary": {
+        "raw_text": "A42-KRM",
+        "normalized_text": "A42KRM",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": true,
+        "levenshtein_normalized": 0,
+        "cer_normalized": 0.0,
+        "exact_match_raw": true,
+        "levenshtein_raw": 0,
+        "cer_raw": 0.0,
+        "edit_ops_normalized": []
+      },
+      "role": "Original-looking plate"
+    },
+    {
+      "filename": "candidate_01_adapt.jpg",
+      "path": "c:\\GEST.PROY.TI\\Software\\VIGIA_Vision_Systems\\experiments\\live_plate_capture_04d1\\candidate_01_adapt.jpg",
+      "dimensions": {
+        "width_px": 134,
+        "height_px": 93,
+        "channels": 1
+      },
+      "runs": 3,
+      "deterministic_across_runs": true,
+      "latency_ms": {
+        "runs": [
+          743.82,
+          724.51,
+          747.38
+        ],
+        "first_run_ms": 743.82,
+        "mean_ms": 738.57,
+        "min_ms": 724.51,
+        "max_ms": 747.38
+      },
+      "raw_detections": [
+        {
+          "text": "6",
+          "confidence": 0.162025,
+          "bbox_poly": [
+            [
+              9.0,
+              3.0
+            ],
+            [
+              130.0,
+              9.0
+            ],
+            [
+              129.0,
+              29.0
+            ],
+            [
+              8.0,
+              23.0
+            ]
+          ],
+          "bbox_area_px2": 3172.0
+        },
+        {
+          "text": "A42-KRM",
+          "confidence": 0.987922,
+          "bbox_poly": [
+            [
+              15.0,
+              19.0
+            ],
+            [
+              121.0,
+              28.0
+            ],
+            [
+              117.0,
+              67.0
+            ],
+            [
+              12.0,
+              58.0
+            ]
+          ],
+          "bbox_area_px2": 5232.0
+        }
+      ],
+      "raw_joined_text": "6 A42-KRM",
+      "mean_confidence": 0.574974,
+      "eval_joined": {
+        "raw_text": "6 A42-KRM",
+        "normalized_text": "6A42KRM",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 1,
+        "cer_normalized": 0.1667,
+        "exact_match_raw": false,
+        "levenshtein_raw": 2,
+        "cer_raw": 0.2857,
+        "edit_ops_normalized": [
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "6",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      },
+      "primary_detection_text": "A42-KRM",
+      "primary_detection_confidence": 0.987922,
+      "eval_primary": {
+        "raw_text": "A42-KRM",
+        "normalized_text": "A42KRM",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": true,
+        "levenshtein_normalized": 0,
+        "cer_normalized": 0.0,
+        "exact_match_raw": true,
+        "levenshtein_raw": 0,
+        "cer_raw": 0.0,
+        "edit_ops_normalized": []
+      },
+      "role": "Adaptive black-and-white plate"
+    },
+    {
+      "filename": "vehicle_crop_00.jpg",
+      "path": "c:\\GEST.PROY.TI\\Software\\VIGIA_Vision_Systems\\experiments\\live_plate_capture_04d1\\vehicle_crop_00.jpg",
+      "dimensions": {
+        "width_px": 495,
+        "height_px": 374,
+        "channels": 3
+      },
+      "runs": 3,
+      "deterministic_across_runs": true,
+      "latency_ms": {
+        "runs": [
+          688.08,
+          671.69,
+          684.69
+        ],
+        "first_run_ms": 688.08,
+        "mean_ms": 681.49,
+        "min_ms": 671.69,
+        "max_ms": 688.08
+      },
+      "raw_detections": [
+        {
+          "text": "A42-KRM",
+          "confidence": 0.998151,
+          "bbox_poly": [
+            [
+              164.0,
+              229.0
+            ],
+            [
+              265.0,
+              238.0
+            ],
+            [
+              261.0,
+              278.0
+            ],
+            [
+              160.0,
+              269.0
+            ]
+          ],
+          "bbox_area_px2": 5145.0
+        }
+      ],
+      "raw_joined_text": "A42-KRM",
+      "mean_confidence": 0.998151,
+      "eval_joined": {
+        "raw_text": "A42-KRM",
+        "normalized_text": "A42KRM",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": true,
+        "levenshtein_normalized": 0,
+        "cer_normalized": 0.0,
+        "exact_match_raw": true,
+        "levenshtein_raw": 0,
+        "cer_raw": 0.0,
+        "edit_ops_normalized": []
+      },
+      "primary_detection_text": "A42-KRM",
+      "primary_detection_confidence": 0.998151,
+      "eval_primary": {
+        "raw_text": "A42-KRM",
+        "normalized_text": "A42KRM",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": true,
+        "levenshtein_normalized": 0,
+        "cer_normalized": 0.0,
+        "exact_match_raw": true,
+        "levenshtein_raw": 0,
+        "cer_raw": 0.0,
+        "edit_ops_normalized": []
+      },
+      "role": "Vehicle crop"
+    },
+    {
+      "filename": "vehicle_lower_crop.jpg",
+      "path": "c:\\GEST.PROY.TI\\Software\\VIGIA_Vision_Systems\\experiments\\live_plate_capture_04d1\\vehicle_lower_crop.jpg",
+      "dimensions": {
+        "width_px": 495,
+        "height_px": 187,
+        "channels": 3
+      },
+      "runs": 3,
+      "deterministic_across_runs": true,
+      "latency_ms": {
+        "runs": [
+          468.63,
+          463.72,
+          478.05
+        ],
+        "first_run_ms": 468.63,
+        "mean_ms": 470.13,
+        "min_ms": 463.72,
+        "max_ms": 478.05
+      },
+      "raw_detections": [
+        {
+          "text": "A42-KRM",
+          "confidence": 0.999023,
+          "bbox_poly": [
+            [
+              163.0,
+              42.0
+            ],
+            [
+              264.0,
+              49.0
+            ],
+            [
+              261.0,
+              89.0
+            ],
+            [
+              160.0,
+              82.0
+            ]
+          ],
+          "bbox_area_px2": 4888.0
+        }
+      ],
+      "raw_joined_text": "A42-KRM",
+      "mean_confidence": 0.999023,
+      "eval_joined": {
+        "raw_text": "A42-KRM",
+        "normalized_text": "A42KRM",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": true,
+        "levenshtein_normalized": 0,
+        "cer_normalized": 0.0,
+        "exact_match_raw": true,
+        "levenshtein_raw": 0,
+        "cer_raw": 0.0,
+        "edit_ops_normalized": []
+      },
+      "primary_detection_text": "A42-KRM",
+      "primary_detection_confidence": 0.999023,
+      "eval_primary": {
+        "raw_text": "A42-KRM",
+        "normalized_text": "A42KRM",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": true,
+        "levenshtein_normalized": 0,
+        "cer_normalized": 0.0,
+        "exact_match_raw": true,
+        "levenshtein_raw": 0,
+        "cer_raw": 0.0,
+        "edit_ops_normalized": []
+      },
+      "role": "Lower vehicle crop"
+    }
+  ],
+  "temporal_full_frames_consistency": [
+    {
+      "filename": "frame_00_seq3154.jpg",
+      "path": "c:\\GEST.PROY.TI\\Software\\VIGIA_Vision_Systems\\experiments\\live_plate_capture_04d1\\frame_00_seq3154.jpg",
+      "dimensions": {
+        "width_px": 1280,
+        "height_px": 720,
+        "channels": 3
+      },
+      "runs": 1,
+      "deterministic_across_runs": true,
+      "latency_ms": {
+        "runs": [
+          3255.32
+        ],
+        "first_run_ms": 3255.32,
+        "mean_ms": 3255.32,
+        "min_ms": 3255.32,
+        "max_ms": 3255.32
+      },
+      "raw_detections": [
+        {
+          "text": "A",
+          "confidence": 0.210615,
+          "bbox_poly": [
+            [
+              895.0,
+              122.0
+            ],
+            [
+              1166.0,
+              122.0
+            ],
+            [
+              1166.0,
+              452.0
+            ],
+            [
+              895.0,
+              452.0
+            ]
+          ],
+          "bbox_area_px2": 89430.0
+        },
+        {
+          "text": "2715",
+          "confidence": 0.39746,
+          "bbox_poly": [
+            [
+              433.0,
+              150.0
+            ],
+            [
+              649.0,
+              150.0
+            ],
+            [
+              649.0,
+              204.0
+            ],
+            [
+              433.0,
+              204.0
+            ]
+          ],
+          "bbox_area_px2": 11664.0
+        },
+        {
+          "text": "E",
+          "confidence": 0.151079,
+          "bbox_poly": [
+            [
+              642.0,
+              309.0
+            ],
+            [
+              846.0,
+              234.0
+            ],
+            [
+              905.0,
+              403.0
+            ],
+            [
+              701.0,
+              478.0
+            ]
+          ],
+          "bbox_area_px2": 64172.0
+        },
+        {
+          "text": "A42-KRM",
+          "confidence": 0.926101,
+          "bbox_poly": [
+            [
+              550.0,
+              437.0
+            ],
+            [
+              652.0,
+              445.0
+            ],
+            [
+              649.0,
+              487.0
+            ],
+            [
+              547.0,
+              479.0
+            ]
+          ],
+          "bbox_area_px2": 5250.0
+        }
+      ],
+      "raw_joined_text": "A 2715 E A42-KRM",
+      "mean_confidence": 0.421314,
+      "eval_joined": {
+        "raw_text": "A 2715 E A42-KRM",
+        "normalized_text": "A2715EA42KRM",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 6,
+        "cer_normalized": 1.0,
+        "exact_match_raw": false,
+        "levenshtein_raw": 9,
+        "cer_raw": 1.2857,
+        "edit_ops_normalized": [
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "A",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "2",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "7",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "1",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "5",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "E",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      },
+      "primary_detection_text": "A",
+      "primary_detection_confidence": 0.210615,
+      "eval_primary": {
+        "raw_text": "A",
+        "normalized_text": "A",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 5,
+        "cer_normalized": 0.8333,
+        "exact_match_raw": false,
+        "levenshtein_raw": 6,
+        "cer_raw": 0.8571,
+        "edit_ops_normalized": [
+          {
+            "op": "deletion",
+            "gt_char": "4",
+            "pred_char": "",
+            "gt_pos": 1,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "2",
+            "pred_char": "",
+            "gt_pos": 2,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "K",
+            "pred_char": "",
+            "gt_pos": 3,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "R",
+            "pred_char": "",
+            "gt_pos": 4,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "M",
+            "pred_char": "",
+            "gt_pos": 5,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      },
+      "frame_index": 0,
+      "sequence": 3154
+    },
+    {
+      "filename": "frame_01_seq3155.jpg",
+      "path": "c:\\GEST.PROY.TI\\Software\\VIGIA_Vision_Systems\\experiments\\live_plate_capture_04d1\\frame_01_seq3155.jpg",
+      "dimensions": {
+        "width_px": 1280,
+        "height_px": 720,
+        "channels": 3
+      },
+      "runs": 1,
+      "deterministic_across_runs": true,
+      "latency_ms": {
+        "runs": [
+          2954.94
+        ],
+        "first_run_ms": 2954.94,
+        "mean_ms": 2954.94,
+        "min_ms": 2954.94,
+        "max_ms": 2954.94
+      },
+      "raw_detections": [
+        {
+          "text": "H",
+          "confidence": 0.41897,
+          "bbox_poly": [
+            [
+              857.0,
+              124.0
+            ],
+            [
+              1158.0,
+              101.0
+            ],
+            [
+              1184.0,
+              458.0
+            ],
+            [
+              883.0,
+              481.0
+            ]
+          ],
+          "bbox_area_px2": 124260.0
+        },
+        {
+          "text": "E",
+          "confidence": 0.201591,
+          "bbox_poly": [
+            [
+              653.0,
+              318.0
+            ],
+            [
+              847.0,
+              252.0
+            ],
+            [
+              895.0,
+              398.0
+            ],
+            [
+              700.0,
+              464.0
+            ]
+          ],
+          "bbox_area_px2": 51304.0
+        },
+        {
+          "text": "A42-KRM",
+          "confidence": 0.998848,
+          "bbox_poly": [
+            [
+              550.0,
+              437.0
+            ],
+            [
+              652.0,
+              445.0
+            ],
+            [
+              649.0,
+              486.0
+            ],
+            [
+              547.0,
+              478.0
+            ]
+          ],
+          "bbox_area_px2": 5145.0
+        }
+      ],
+      "raw_joined_text": "H E A42-KRM",
+      "mean_confidence": 0.539803,
+      "eval_joined": {
+        "raw_text": "H E A42-KRM",
+        "normalized_text": "HEA42KRM",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 2,
+        "cer_normalized": 0.3333,
+        "exact_match_raw": false,
+        "levenshtein_raw": 4,
+        "cer_raw": 0.5714,
+        "edit_ops_normalized": [
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "H",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "E",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      },
+      "primary_detection_text": "H",
+      "primary_detection_confidence": 0.41897,
+      "eval_primary": {
+        "raw_text": "H",
+        "normalized_text": "H",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 6,
+        "cer_normalized": 1.0,
+        "exact_match_raw": false,
+        "levenshtein_raw": 7,
+        "cer_raw": 1.0,
+        "edit_ops_normalized": [
+          {
+            "op": "deletion",
+            "gt_char": "A",
+            "pred_char": "",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "4",
+            "pred_char": "",
+            "gt_pos": 1,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "2",
+            "pred_char": "",
+            "gt_pos": 2,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "K",
+            "pred_char": "",
+            "gt_pos": 3,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "R",
+            "pred_char": "",
+            "gt_pos": 4,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "substitution",
+            "gt_char": "M",
+            "pred_char": "H",
+            "gt_pos": 5,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      },
+      "frame_index": 1,
+      "sequence": 3155
+    },
+    {
+      "filename": "frame_02_seq3156.jpg",
+      "path": "c:\\GEST.PROY.TI\\Software\\VIGIA_Vision_Systems\\experiments\\live_plate_capture_04d1\\frame_02_seq3156.jpg",
+      "dimensions": {
+        "width_px": 1280,
+        "height_px": 720,
+        "channels": 3
+      },
+      "runs": 1,
+      "deterministic_across_runs": true,
+      "latency_ms": {
+        "runs": [
+          3503.12
+        ],
+        "first_run_ms": 3503.12,
+        "mean_ms": 3503.12,
+        "min_ms": 3503.12,
+        "max_ms": 3503.12
+      },
+      "raw_detections": [
+        {
+          "text": "TK",
+          "confidence": 0.366949,
+          "bbox_poly": [
+            [
+              347.0,
+              27.0
+            ],
+            [
+              473.0,
+              27.0
+            ],
+            [
+              473.0,
+              120.0
+            ],
+            [
+              347.0,
+              120.0
+            ]
+          ],
+          "bbox_area_px2": 11718.0
+        },
+        {
+          "text": "H",
+          "confidence": 0.230557,
+          "bbox_poly": [
+            [
+              871.0,
+              114.0
+            ],
+            [
+              1176.0,
+              114.0
+            ],
+            [
+              1176.0,
+              466.0
+            ],
+            [
+              871.0,
+              466.0
+            ]
+          ],
+          "bbox_area_px2": 107360.0
+        },
+        {
+          "text": "07",
+          "confidence": 0.392046,
+          "bbox_poly": [
+            [
+              457.0,
+              160.0
+            ],
+            [
+              561.0,
+              160.0
+            ],
+            [
+              561.0,
+              196.0
+            ],
+            [
+              457.0,
+              196.0
+            ]
+          ],
+          "bbox_area_px2": 3744.0
+        },
+        {
+          "text": "",
+          "confidence": 0.0,
+          "bbox_poly": [
+            [
+              669.0,
+              337.0
+            ],
+            [
+              835.0,
+              255.0
+            ],
+            [
+              898.0,
+              390.0
+            ],
+            [
+              732.0,
+              471.0
+            ]
+          ],
+          "bbox_area_px2": 49464.0
+        },
+        {
+          "text": "A42-KRM",
+          "confidence": 0.992455,
+          "bbox_poly": [
+            [
+              551.0,
+              437.0
+            ],
+            [
+              651.0,
+              445.0
+            ],
+            [
+              648.0,
+              487.0
+            ],
+            [
+              548.0,
+              479.0
+            ]
+          ],
+          "bbox_area_px2": 5150.0
+        }
+      ],
+      "raw_joined_text": "TK H 07  A42-KRM",
+      "mean_confidence": 0.396401,
+      "eval_joined": {
+        "raw_text": "TK H 07  A42-KRM",
+        "normalized_text": "TKH07A42KRM",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 5,
+        "cer_normalized": 0.8333,
+        "exact_match_raw": false,
+        "levenshtein_raw": 9,
+        "cer_raw": 1.2857,
+        "edit_ops_normalized": [
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "T",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "K",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "H",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "0",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "7",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      },
+      "primary_detection_text": "H",
+      "primary_detection_confidence": 0.230557,
+      "eval_primary": {
+        "raw_text": "H",
+        "normalized_text": "H",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 6,
+        "cer_normalized": 1.0,
+        "exact_match_raw": false,
+        "levenshtein_raw": 7,
+        "cer_raw": 1.0,
+        "edit_ops_normalized": [
+          {
+            "op": "deletion",
+            "gt_char": "A",
+            "pred_char": "",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "4",
+            "pred_char": "",
+            "gt_pos": 1,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "2",
+            "pred_char": "",
+            "gt_pos": 2,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "K",
+            "pred_char": "",
+            "gt_pos": 3,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "R",
+            "pred_char": "",
+            "gt_pos": 4,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "substitution",
+            "gt_char": "M",
+            "pred_char": "H",
+            "gt_pos": 5,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      },
+      "frame_index": 2,
+      "sequence": 3156
+    },
+    {
+      "filename": "frame_03_seq3157.jpg",
+      "path": "c:\\GEST.PROY.TI\\Software\\VIGIA_Vision_Systems\\experiments\\live_plate_capture_04d1\\frame_03_seq3157.jpg",
+      "dimensions": {
+        "width_px": 1280,
+        "height_px": 720,
+        "channels": 3
+      },
+      "runs": 1,
+      "deterministic_across_runs": true,
+      "latency_ms": {
+        "runs": [
+          3188.11
+        ],
+        "first_run_ms": 3188.11,
+        "mean_ms": 3188.11,
+        "min_ms": 3188.11,
+        "max_ms": 3188.11
+      },
+      "raw_detections": [
+        {
+          "text": "H",
+          "confidence": 0.254893,
+          "bbox_poly": [
+            [
+              899.0,
+              122.0
+            ],
+            [
+              1163.0,
+              119.0
+            ],
+            [
+              1168.0,
+              457.0
+            ],
+            [
+              904.0,
+              461.0
+            ]
+          ],
+          "bbox_area_px2": 91998.0
+        },
+        {
+          "text": "1407",
+          "confidence": 0.579355,
+          "bbox_poly": [
+            [
+              444.0,
+              155.0
+            ],
+            [
+              566.0,
+              155.0
+            ],
+            [
+              566.0,
+              199.0
+            ],
+            [
+              444.0,
+              199.0
+            ]
+          ],
+          "bbox_area_px2": 5368.0
+        },
+        {
+          "text": "",
+          "confidence": 0.0,
+          "bbox_poly": [
+            [
+              667.0,
+              296.0
+            ],
+            [
+              859.0,
+              263.0
+            ],
+            [
+              883.0,
+              411.0
+            ],
+            [
+              691.0,
+              444.0
+            ]
+          ],
+          "bbox_area_px2": 39096.0
+        },
+        {
+          "text": "A42-KRM",
+          "confidence": 0.908279,
+          "bbox_poly": [
+            [
+              550.0,
+              437.0
+            ],
+            [
+              651.0,
+              444.0
+            ],
+            [
+              648.0,
+              486.0
+            ],
+            [
+              547.0,
+              479.0
+            ]
+          ],
+          "bbox_area_px2": 5096.0
+        }
+      ],
+      "raw_joined_text": "H 1407  A42-KRM",
+      "mean_confidence": 0.435632,
+      "eval_joined": {
+        "raw_text": "H 1407  A42-KRM",
+        "normalized_text": "H1407A42KRM",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 5,
+        "cer_normalized": 0.8333,
+        "exact_match_raw": false,
+        "levenshtein_raw": 8,
+        "cer_raw": 1.1429,
+        "edit_ops_normalized": [
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "H",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "1",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "4",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "0",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "7",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      },
+      "primary_detection_text": "H",
+      "primary_detection_confidence": 0.254893,
+      "eval_primary": {
+        "raw_text": "H",
+        "normalized_text": "H",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 6,
+        "cer_normalized": 1.0,
+        "exact_match_raw": false,
+        "levenshtein_raw": 7,
+        "cer_raw": 1.0,
+        "edit_ops_normalized": [
+          {
+            "op": "deletion",
+            "gt_char": "A",
+            "pred_char": "",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "4",
+            "pred_char": "",
+            "gt_pos": 1,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "2",
+            "pred_char": "",
+            "gt_pos": 2,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "K",
+            "pred_char": "",
+            "gt_pos": 3,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "R",
+            "pred_char": "",
+            "gt_pos": 4,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "substitution",
+            "gt_char": "M",
+            "pred_char": "H",
+            "gt_pos": 5,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      },
+      "frame_index": 3,
+      "sequence": 3157
+    },
+    {
+      "filename": "frame_04_seq3158.jpg",
+      "path": "c:\\GEST.PROY.TI\\Software\\VIGIA_Vision_Systems\\experiments\\live_plate_capture_04d1\\frame_04_seq3158.jpg",
+      "dimensions": {
+        "width_px": 1280,
+        "height_px": 720,
+        "channels": 3
+      },
+      "runs": 1,
+      "deterministic_across_runs": true,
+      "latency_ms": {
+        "runs": [
+          3167.25
+        ],
+        "first_run_ms": 3167.25,
+        "mean_ms": 3167.25,
+        "min_ms": 3167.25,
+        "max_ms": 3167.25
+      },
+      "raw_detections": [
+        {
+          "text": "H",
+          "confidence": 0.510585,
+          "bbox_poly": [
+            [
+              880.0,
+              134.0
+            ],
+            [
+              1158.0,
+              115.0
+            ],
+            [
+              1179.0,
+              451.0
+            ],
+            [
+              901.0,
+              470.0
+            ]
+          ],
+          "bbox_area_px2": 106145.0
+        },
+        {
+          "text": "201",
+          "confidence": 0.733327,
+          "bbox_poly": [
+            [
+              458.0,
+              157.0
+            ],
+            [
+              552.0,
+              161.0
+            ],
+            [
+              551.0,
+              198.0
+            ],
+            [
+              457.0,
+              194.0
+            ]
+          ],
+          "bbox_area_px2": 3895.0
+        },
+        {
+          "text": "E",
+          "confidence": 0.196466,
+          "bbox_poly": [
+            [
+              652.0,
+              302.0
+            ],
+            [
+              850.0,
+              240.0
+            ],
+            [
+              900.0,
+              408.0
+            ],
+            [
+              702.0,
+              469.0
+            ]
+          ],
+          "bbox_area_px2": 56792.0
+        },
+        {
+          "text": "A42-KRM",
+          "confidence": 0.997991,
+          "bbox_poly": [
+            [
+              550.0,
+              437.0
+            ],
+            [
+              651.0,
+              445.0
+            ],
+            [
+              648.0,
+              487.0
+            ],
+            [
+              547.0,
+              479.0
+            ]
+          ],
+          "bbox_area_px2": 5200.0
+        }
+      ],
+      "raw_joined_text": "H 201 E A42-KRM",
+      "mean_confidence": 0.609592,
+      "eval_joined": {
+        "raw_text": "H 201 E A42-KRM",
+        "normalized_text": "H201EA42KRM",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 5,
+        "cer_normalized": 0.8333,
+        "exact_match_raw": false,
+        "levenshtein_raw": 8,
+        "cer_raw": 1.1429,
+        "edit_ops_normalized": [
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "H",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "2",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "0",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "1",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "E",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      },
+      "primary_detection_text": "H",
+      "primary_detection_confidence": 0.510585,
+      "eval_primary": {
+        "raw_text": "H",
+        "normalized_text": "H",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 6,
+        "cer_normalized": 1.0,
+        "exact_match_raw": false,
+        "levenshtein_raw": 7,
+        "cer_raw": 1.0,
+        "edit_ops_normalized": [
+          {
+            "op": "deletion",
+            "gt_char": "A",
+            "pred_char": "",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "4",
+            "pred_char": "",
+            "gt_pos": 1,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "2",
+            "pred_char": "",
+            "gt_pos": 2,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "K",
+            "pred_char": "",
+            "gt_pos": 3,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "R",
+            "pred_char": "",
+            "gt_pos": 4,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "substitution",
+            "gt_char": "M",
+            "pred_char": "H",
+            "gt_pos": 5,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      },
+      "frame_index": 4,
+      "sequence": 3158
+    },
+    {
+      "filename": "frame_05_seq3160.jpg",
+      "path": "c:\\GEST.PROY.TI\\Software\\VIGIA_Vision_Systems\\experiments\\live_plate_capture_04d1\\frame_05_seq3160.jpg",
+      "dimensions": {
+        "width_px": 1280,
+        "height_px": 720,
+        "channels": 3
+      },
+      "runs": 1,
+      "deterministic_across_runs": true,
+      "latency_ms": {
+        "runs": [
+          3123.48
+        ],
+        "first_run_ms": 3123.48,
+        "mean_ms": 3123.48,
+        "min_ms": 3123.48,
+        "max_ms": 3123.48
+      },
+      "raw_detections": [
+        {
+          "text": "H",
+          "confidence": 0.084266,
+          "bbox_poly": [
+            [
+              881.0,
+              110.0
+            ],
+            [
+              1171.0,
+              110.0
+            ],
+            [
+              1171.0,
+              464.0
+            ],
+            [
+              881.0,
+              464.0
+            ]
+          ],
+          "bbox_area_px2": 102660.0
+        },
+        {
+          "text": "",
+          "confidence": 0.0,
+          "bbox_poly": [
+            [
+              631.0,
+              302.0
+            ],
+            [
+              851.0,
+              232.0
+            ],
+            [
+              905.0,
+              408.0
+            ],
+            [
+              685.0,
+              478.0
+            ]
+          ],
+          "bbox_area_px2": 67404.0
+        },
+        {
+          "text": "U",
+          "confidence": 0.091709,
+          "bbox_poly": [
+            [
+              939.0,
+              413.0
+            ],
+            [
+              1128.0,
+              426.0
+            ],
+            [
+              1119.0,
+              575.0
+            ],
+            [
+              930.0,
+              562.0
+            ]
+          ],
+          "bbox_area_px2": 32076.0
+        },
+        {
+          "text": "A42-KRM",
+          "confidence": 0.994803,
+          "bbox_poly": [
+            [
+              550.0,
+              436.0
+            ],
+            [
+              652.0,
+              443.0
+            ],
+            [
+              649.0,
+              487.0
+            ],
+            [
+              547.0,
+              480.0
+            ]
+          ],
+          "bbox_area_px2": 5355.0
+        }
+      ],
+      "raw_joined_text": "H  U A42-KRM",
+      "mean_confidence": 0.292694,
+      "eval_joined": {
+        "raw_text": "H  U A42-KRM",
+        "normalized_text": "HUA42KRM",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 2,
+        "cer_normalized": 0.3333,
+        "exact_match_raw": false,
+        "levenshtein_raw": 5,
+        "cer_raw": 0.7143,
+        "edit_ops_normalized": [
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "H",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "U",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      },
+      "primary_detection_text": "H",
+      "primary_detection_confidence": 0.084266,
+      "eval_primary": {
+        "raw_text": "H",
+        "normalized_text": "H",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 6,
+        "cer_normalized": 1.0,
+        "exact_match_raw": false,
+        "levenshtein_raw": 7,
+        "cer_raw": 1.0,
+        "edit_ops_normalized": [
+          {
+            "op": "deletion",
+            "gt_char": "A",
+            "pred_char": "",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "4",
+            "pred_char": "",
+            "gt_pos": 1,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "2",
+            "pred_char": "",
+            "gt_pos": 2,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "K",
+            "pred_char": "",
+            "gt_pos": 3,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "R",
+            "pred_char": "",
+            "gt_pos": 4,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "substitution",
+            "gt_char": "M",
+            "pred_char": "H",
+            "gt_pos": 5,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      },
+      "frame_index": 5,
+      "sequence": 3160
+    },
+    {
+      "filename": "frame_06_seq3163.jpg",
+      "path": "c:\\GEST.PROY.TI\\Software\\VIGIA_Vision_Systems\\experiments\\live_plate_capture_04d1\\frame_06_seq3163.jpg",
+      "dimensions": {
+        "width_px": 1280,
+        "height_px": 720,
+        "channels": 3
+      },
+      "runs": 1,
+      "deterministic_across_runs": true,
+      "latency_ms": {
+        "runs": [
+          2796.56
+        ],
+        "first_run_ms": 2796.56,
+        "mean_ms": 2796.56,
+        "min_ms": 2796.56,
+        "max_ms": 2796.56
+      },
+      "raw_detections": [
+        {
+          "text": "A",
+          "confidence": 0.081159,
+          "bbox_poly": [
+            [
+              890.0,
+              127.0
+            ],
+            [
+              1161.0,
+              115.0
+            ],
+            [
+              1176.0,
+              456.0
+            ],
+            [
+              905.0,
+              468.0
+            ]
+          ],
+          "bbox_area_px2": 100958.0
+        },
+        {
+          "text": "",
+          "confidence": 0.0,
+          "bbox_poly": [
+            [
+              645.0,
+              292.0
+            ],
+            [
+              868.0,
+              264.0
+            ],
+            [
+              886.0,
+              417.0
+            ],
+            [
+              664.0,
+              444.0
+            ]
+          ],
+          "bbox_area_px2": 43380.0
+        },
+        {
+          "text": "A42-KRM",
+          "confidence": 0.938826,
+          "bbox_poly": [
+            [
+              550.0,
+              437.0
+            ],
+            [
+              651.0,
+              445.0
+            ],
+            [
+              648.0,
+              487.0
+            ],
+            [
+              547.0,
+              479.0
+            ]
+          ],
+          "bbox_area_px2": 5200.0
+        }
+      ],
+      "raw_joined_text": "A  A42-KRM",
+      "mean_confidence": 0.339995,
+      "eval_joined": {
+        "raw_text": "A  A42-KRM",
+        "normalized_text": "AA42KRM",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 1,
+        "cer_normalized": 0.1667,
+        "exact_match_raw": false,
+        "levenshtein_raw": 3,
+        "cer_raw": 0.4286,
+        "edit_ops_normalized": [
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "A",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      },
+      "primary_detection_text": "A",
+      "primary_detection_confidence": 0.081159,
+      "eval_primary": {
+        "raw_text": "A",
+        "normalized_text": "A",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 5,
+        "cer_normalized": 0.8333,
+        "exact_match_raw": false,
+        "levenshtein_raw": 6,
+        "cer_raw": 0.8571,
+        "edit_ops_normalized": [
+          {
+            "op": "deletion",
+            "gt_char": "4",
+            "pred_char": "",
+            "gt_pos": 1,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "2",
+            "pred_char": "",
+            "gt_pos": 2,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "K",
+            "pred_char": "",
+            "gt_pos": 3,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "R",
+            "pred_char": "",
+            "gt_pos": 4,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "M",
+            "pred_char": "",
+            "gt_pos": 5,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      },
+      "frame_index": 6,
+      "sequence": 3163
+    },
+    {
+      "filename": "frame_07_seq3166.jpg",
+      "path": "c:\\GEST.PROY.TI\\Software\\VIGIA_Vision_Systems\\experiments\\live_plate_capture_04d1\\frame_07_seq3166.jpg",
+      "dimensions": {
+        "width_px": 1280,
+        "height_px": 720,
+        "channels": 3
+      },
+      "runs": 1,
+      "deterministic_across_runs": true,
+      "latency_ms": {
+        "runs": [
+          2520.98
+        ],
+        "first_run_ms": 2520.98,
+        "mean_ms": 2520.98,
+        "min_ms": 2520.98,
+        "max_ms": 2520.98
+      },
+      "raw_detections": [
+        {
+          "text": "H",
+          "confidence": 0.257267,
+          "bbox_poly": [
+            [
+              912.0,
+              119.0
+            ],
+            [
+              1159.0,
+              119.0
+            ],
+            [
+              1159.0,
+              460.0
+            ],
+            [
+              912.0,
+              460.0
+            ]
+          ],
+          "bbox_area_px2": 84227.0
+        },
+        {
+          "text": "A42-KRM",
+          "confidence": 0.934001,
+          "bbox_poly": [
+            [
+              550.0,
+              437.0
+            ],
+            [
+              651.0,
+              445.0
+            ],
+            [
+              648.0,
+              487.0
+            ],
+            [
+              547.0,
+              479.0
+            ]
+          ],
+          "bbox_area_px2": 5200.0
+        }
+      ],
+      "raw_joined_text": "H A42-KRM",
+      "mean_confidence": 0.595634,
+      "eval_joined": {
+        "raw_text": "H A42-KRM",
+        "normalized_text": "HA42KRM",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 1,
+        "cer_normalized": 0.1667,
+        "exact_match_raw": false,
+        "levenshtein_raw": 2,
+        "cer_raw": 0.2857,
+        "edit_ops_normalized": [
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "H",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      },
+      "primary_detection_text": "H",
+      "primary_detection_confidence": 0.257267,
+      "eval_primary": {
+        "raw_text": "H",
+        "normalized_text": "H",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 6,
+        "cer_normalized": 1.0,
+        "exact_match_raw": false,
+        "levenshtein_raw": 7,
+        "cer_raw": 1.0,
+        "edit_ops_normalized": [
+          {
+            "op": "deletion",
+            "gt_char": "A",
+            "pred_char": "",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "4",
+            "pred_char": "",
+            "gt_pos": 1,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "2",
+            "pred_char": "",
+            "gt_pos": 2,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "K",
+            "pred_char": "",
+            "gt_pos": 3,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "R",
+            "pred_char": "",
+            "gt_pos": 4,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "substitution",
+            "gt_char": "M",
+            "pred_char": "H",
+            "gt_pos": 5,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      },
+      "frame_index": 7,
+      "sequence": 3166
+    },
+    {
+      "filename": "frame_08_seq3169.jpg",
+      "path": "c:\\GEST.PROY.TI\\Software\\VIGIA_Vision_Systems\\experiments\\live_plate_capture_04d1\\frame_08_seq3169.jpg",
+      "dimensions": {
+        "width_px": 1280,
+        "height_px": 720,
+        "channels": 3
+      },
+      "runs": 1,
+      "deterministic_across_runs": true,
+      "latency_ms": {
+        "runs": [
+          3202.11
+        ],
+        "first_run_ms": 3202.11,
+        "mean_ms": 3202.11,
+        "min_ms": 3202.11,
+        "max_ms": 3202.11
+      },
+      "raw_detections": [
+        {
+          "text": "a",
+          "confidence": 0.088298,
+          "bbox_poly": [
+            [
+              871.0,
+              111.0
+            ],
+            [
+              1170.0,
+              108.0
+            ],
+            [
+              1174.0,
+              465.0
+            ],
+            [
+              875.0,
+              468.0
+            ]
+          ],
+          "bbox_area_px2": 109080.0
+        },
+        {
+          "text": "201",
+          "confidence": 0.38166,
+          "bbox_poly": [
+            [
+              455.0,
+              161.0
+            ],
+            [
+              551.0,
+              161.0
+            ],
+            [
+              551.0,
+              194.0
+            ],
+            [
+              455.0,
+              194.0
+            ]
+          ],
+          "bbox_area_px2": 3168.0
+        },
+        {
+          "text": "",
+          "confidence": 0.0,
+          "bbox_poly": [
+            [
+              647.0,
+              323.0
+            ],
+            [
+              842.0,
+              242.0
+            ],
+            [
+              904.0,
+              397.0
+            ],
+            [
+              709.0,
+              479.0
+            ]
+          ],
+          "bbox_area_px2": 60909.0
+        },
+        {
+          "text": "A42-KRM",
+          "confidence": 0.9569,
+          "bbox_poly": [
+            [
+              550.0,
+              437.0
+            ],
+            [
+              651.0,
+              445.0
+            ],
+            [
+              648.0,
+              487.0
+            ],
+            [
+              547.0,
+              479.0
+            ]
+          ],
+          "bbox_area_px2": 5200.0
+        }
+      ],
+      "raw_joined_text": "a 201  A42-KRM",
+      "mean_confidence": 0.356714,
+      "eval_joined": {
+        "raw_text": "a 201  A42-KRM",
+        "normalized_text": "A201A42KRM",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 4,
+        "cer_normalized": 0.6667,
+        "exact_match_raw": false,
+        "levenshtein_raw": 7,
+        "cer_raw": 1.0,
+        "edit_ops_normalized": [
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "A",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "2",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "0",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "1",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      },
+      "primary_detection_text": "a",
+      "primary_detection_confidence": 0.088298,
+      "eval_primary": {
+        "raw_text": "a",
+        "normalized_text": "A",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 5,
+        "cer_normalized": 0.8333,
+        "exact_match_raw": false,
+        "levenshtein_raw": 6,
+        "cer_raw": 0.8571,
+        "edit_ops_normalized": [
+          {
+            "op": "deletion",
+            "gt_char": "4",
+            "pred_char": "",
+            "gt_pos": 1,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "2",
+            "pred_char": "",
+            "gt_pos": 2,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "K",
+            "pred_char": "",
+            "gt_pos": 3,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "R",
+            "pred_char": "",
+            "gt_pos": 4,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "M",
+            "pred_char": "",
+            "gt_pos": 5,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      },
+      "frame_index": 8,
+      "sequence": 3169
+    },
+    {
+      "filename": "frame_09_seq3172.jpg",
+      "path": "c:\\GEST.PROY.TI\\Software\\VIGIA_Vision_Systems\\experiments\\live_plate_capture_04d1\\frame_09_seq3172.jpg",
+      "dimensions": {
+        "width_px": 1280,
+        "height_px": 720,
+        "channels": 3
+      },
+      "runs": 1,
+      "deterministic_across_runs": true,
+      "latency_ms": {
+        "runs": [
+          3159.59
+        ],
+        "first_run_ms": 3159.59,
+        "mean_ms": 3159.59,
+        "min_ms": 3159.59,
+        "max_ms": 3159.59
+      },
+      "raw_detections": [
+        {
+          "text": "-",
+          "confidence": 0.096657,
+          "bbox_poly": [
+            [
+              586.0,
+              72.0
+            ],
+            [
+              595.0,
+              76.0
+            ],
+            [
+              592.0,
+              84.0
+            ],
+            [
+              583.0,
+              79.0
+            ]
+          ],
+          "bbox_area_px2": 144.0
+        },
+        {
+          "text": "",
+          "confidence": 0.0,
+          "bbox_poly": [
+            [
+              879.0,
+              109.0
+            ],
+            [
+              1172.0,
+              109.0
+            ],
+            [
+              1172.0,
+              465.0
+            ],
+            [
+              879.0,
+              465.0
+            ]
+          ],
+          "bbox_area_px2": 104308.0
+        },
+        {
+          "text": "E",
+          "confidence": 0.208868,
+          "bbox_poly": [
+            [
+              631.0,
+              285.0
+            ],
+            [
+              865.0,
+              238.0
+            ],
+            [
+              901.0,
+              427.0
+            ],
+            [
+              667.0,
+              473.0
+            ]
+          ],
+          "bbox_area_px2": 63450.0
+        },
+        {
+          "text": "A42-KRM",
+          "confidence": 0.92283,
+          "bbox_poly": [
+            [
+              550.0,
+              437.0
+            ],
+            [
+              652.0,
+              445.0
+            ],
+            [
+              649.0,
+              487.0
+            ],
+            [
+              547.0,
+              479.0
+            ]
+          ],
+          "bbox_area_px2": 5250.0
+        }
+      ],
+      "raw_joined_text": "-  E A42-KRM",
+      "mean_confidence": 0.307089,
+      "eval_joined": {
+        "raw_text": "-  E A42-KRM",
+        "normalized_text": "EA42KRM",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 1,
+        "cer_normalized": 0.1667,
+        "exact_match_raw": false,
+        "levenshtein_raw": 5,
+        "cer_raw": 0.7143,
+        "edit_ops_normalized": [
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "E",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      },
+      "primary_detection_text": "",
+      "primary_detection_confidence": 0.0,
+      "eval_primary": {
+        "raw_text": "",
+        "normalized_text": "",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 6,
+        "cer_normalized": 1.0,
+        "exact_match_raw": false,
+        "levenshtein_raw": 7,
+        "cer_raw": 1.0,
+        "edit_ops_normalized": [
+          {
+            "op": "deletion",
+            "gt_char": "A",
+            "pred_char": "",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "4",
+            "pred_char": "",
+            "gt_pos": 1,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "2",
+            "pred_char": "",
+            "gt_pos": 2,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "K",
+            "pred_char": "",
+            "gt_pos": 3,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "R",
+            "pred_char": "",
+            "gt_pos": 4,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "M",
+            "pred_char": "",
+            "gt_pos": 5,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      },
+      "frame_index": 9,
+      "sequence": 3172
+    }
+  ]
+}

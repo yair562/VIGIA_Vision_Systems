@@ -98,6 +98,7 @@ class VisionResult:
     error_message: Optional[str] = None
     vehicle_color_pred: Optional[str] = None
     vehicle_color_confidence: Optional[float] = None
+    vehicle_color_hex: Optional[str] = None
 
     def __post_init__(self) -> None:
         """Valida invariantes semánticas del contrato."""
@@ -107,10 +108,18 @@ class VisionResult:
                 raise ValueError(
                     f"status={self.status} no puede tener vehicle_detected=True"
                 )
-            if self.vehicle_color_pred is not None:
+            if self.vehicle_color_pred is not None or self.vehicle_color_hex is not None:
                 raise ValueError(
-                    f"status={self.status} no puede tener vehicle_color_pred"
+                    f"status={self.status} no puede tener vehicle_color_pred ni vehicle_color_hex"
                 )
+
+        if self.vehicle_color_hex is not None:
+            norm_hex = str(self.vehicle_color_hex).strip().upper()
+            if len(norm_hex) != 7 or not norm_hex.startswith("#") or any(
+                c not in "0123456789ABCDEF" for c in norm_hex[1:]
+            ):
+                raise ValueError(f"vehicle_color_hex inválido: {self.vehicle_color_hex!r}")
+            object.__setattr__(self, "vehicle_color_hex", norm_hex)
 
         # Si se leyó la placa debe existir confianza
         if self.plate_text is not None and self.plate_confidence is None:

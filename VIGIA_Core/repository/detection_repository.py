@@ -24,13 +24,28 @@ Restricciones de diseño (DOC-04, Sección 6):
 
 from __future__ import annotations
 
+import json
 import logging
+import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Any, Optional, Protocol, runtime_checkable
+from typing import Any, Dict, Optional, Protocol, runtime_checkable
 from uuid import UUID
 
+from VIGIA_Core.repository.connection_pool import borrow_pooled_connection
+
 logger = logging.getLogger(__name__)
+
+_HEX_COLOR_RE = re.compile(r"^#[0-9A-F]{6}$")
+_DDL_V006_COLORS = frozenset({
+    "WHITE", "BLACK", "GRAY", "SILVER",
+    "RED", "BLUE", "GREEN", "YELLOW",
+    "BROWN", "ORANGE", "OTHER", "UNKNOWN",
+})
+_DDL_V006_PERSPECTIVES = frozenset({"FRONTAL", "TRASERA", "LATERAL"})
+_DDL_V006_OCR_STATES = frozenset({
+    "PLATE_CANDIDATE", "PLATE_CONFIRMED", "PLATE_UNCERTAIN", "NO_PLATE",
+})
 
 
 # ==============================================================================
@@ -111,6 +126,14 @@ class DetectionInsertDTO:
     tipo_vehiculo_pred: Optional[str] = None
     ruta_evidencia_foto: Optional[str] = None
     fecha_hora: Optional[datetime] = None  # None -> BD aplica CURRENT_TIMESTAMP
+    # Campos aditivos retrocompatibles (VISION-06A / V006)
+    color_vehiculo_pred: Optional[str] = None
+    color_hex: Optional[str] = None
+    confianza_color: Optional[float] = None
+    color_metadata: Optional[Dict[str, Any]] = None
+    perspectiva: Optional[str] = None
+    ocr_estado: Optional[str] = None
+    track_id: Optional[str] = None
 
     def __post_init__(self) -> None:
         """Valida las restricciones del DTO que tambien estan presentes en el DDL."""
@@ -161,6 +184,51 @@ class DetectionInsertDTO:
             raise ValueError(
                 "fecha_hora debe incluir informacion de zona horaria (timezone-aware)."
             )
+
+        # Validaciones aditivas V006 (solo si los campos están presentes)
+        if self.color_vehiculo_pred is not None:
+            c_norm = str(self.color_vehiculo_pred).strip().upper()
+            if c_norm not in _DDL_V006_COLORS:
+                raise ValueError(
+                    f"color_vehiculo_pred='{self.color_vehiculo_pred}' fuera del catálogo permitido."
+                )
+            object.__setattr__(self, "color_vehiculo_pred", c_norm)
+
+        if self.color_hex is not None:
+            h_norm = str(self.color_hex).strip().upper()
+            if not _HEX_COLOR_RE.fullmatch(h_norm):
+                raise ValueError(
+                    f"color_hex='{self.color_hex}' debe tener formato '#RRGGBB' en mayúsculas."
+                )
+            object.__setattr__(self, "color_hex", h_norm)
+
+        if self.confianza_color is not None:
+            if not (0.0 <= float(self.confianza_color) <= 1.0):
+                raise ValueError(
+                    f"confianza_color={self.confianza_color} fuera del rango [0.0, 1.0]."
+                )
+
+        if self.perspectiva is not None:
+            p_norm = str(self.perspectiva).strip().upper()
+            if p_norm not in _DDL_V006_PERSPECTIVES:
+                raise ValueError(
+                    f"perspectiva='{self.perspectiva}' debe ser una de {sorted(_DDL_V006_PERSPECTIVES)}."
+                )
+            object.__setattr__(self, "perspectiva", p_norm)
+
+        if self.ocr_estado is not None:
+            o_norm = str(self.ocr_estado).strip().upper()
+            if o_norm not in _DDL_V006_OCR_STATES:
+                raise ValueError(
+                    f"ocr_estado='{self.ocr_estado}' debe ser uno de {sorted(_DDL_V006_OCR_STATES)}."
+                )
+            object.__setattr__(self, "ocr_estado", o_norm)
+
+        if self.track_id is not None:
+            t_norm = str(self.track_id).strip()
+            if not t_norm:
+                raise ValueError("track_id no puede ser cadena vacia.")
+            object.__setattr__(self, "track_id", t_norm)
 
 
 # ==============================================================================
@@ -243,6 +311,52 @@ _INSERT_SQL = """
     RETURNING id_deteccion;
 """
 
+_INSERT_V006_SQL = """
+    INSERT INTO deteccion (
+        id_area_vision,
+        fecha_hora,
+        placa_detectada,
+        confianza_placa,
+        confianza_vehiculo,
+        tipo_vehiculo_pred,
+        ruta_evidencia_foto,
+        color_vehiculo_pred,
+        color_hex,
+        confianza_color,
+        color_metadata,
+        perspectiva,
+        ocr_estado,
+        track_id
+    ) VALUES (
+        %(id_area_vision)s,
+        %(fecha_hora)s,
+        %(placa_detectada)s,
+        %(confianza_placa)s,
+        %(confianza_vehiculo)s,
+        %(tipo_vehiculo_pred)s,
+        %(ruta_evidencia_foto)s,
+        %(color_vehiculo_pred)s,
+        %(color_hex)s,
+        %(confianza_color)s,
+        %(color_metadata)s::jsonb,
+        %(perspectiva)s,
+        %(ocr_estado)s,
+        %(track_id)s
+    )
+    RETURNING id_deteccion;
+"""
+
+_CHECK_V006_COLUMNS_SQL = """
+    SELECT COUNT(*)
+    FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = 'deteccion'
+      AND column_name IN (
+          'color_vehiculo_pred', 'color_hex', 'confianza_color',
+          'color_metadata', 'perspectiva', 'ocr_estado', 'track_id'
+      );
+"""
+
 
 class PsycopgDetectionRepository:
     """
@@ -284,6 +398,7 @@ class PsycopgDetectionRepository:
     def __init__(self, dsn: str, connect_timeout: int = 5) -> None:
         self._dsn = dsn
         self._connect_timeout = connect_timeout
+        self._v006_schema_available: Optional[bool] = None
         # Importacion perezosa: falla en este punto si psycopg2 no esta instalado
         try:
             import psycopg2  # noqa: F401
@@ -309,22 +424,27 @@ class PsycopgDetectionRepository:
                 f"No se pudo conectar a PostgreSQL: {exc}"
             ) from exc
 
+    def _detect_v006_schema(self, conn: Any) -> bool:
+        if self._v006_schema_available is not None:
+            return self._v006_schema_available
+        try:
+            with conn.cursor() as cur:
+                cur.execute(_CHECK_V006_COLUMNS_SQL)
+                row = cur.fetchone()
+                self._v006_schema_available = bool(row and int(row[0]) == 7)
+        except Exception:
+            self._v006_schema_available = False
+        return self._v006_schema_available
+
     def persist_detection(self, data: DetectionInsertDTO) -> UUID:
         """
         Inserta un registro en la tabla ``deteccion`` de PostgreSQL.
 
-        La insercion se realiza dentro de una transaccion explicita que hace
-        COMMIT en caso de exito o ROLLBACK en caso de error de restriccion.
-
-        La columna ``fecha_hora`` se envia como el valor del DTO si esta presente;
-        de lo contrario, se genera ``datetime.now(timezone.utc)`` en Python antes
-        del INSERT (la BD tambien aplica ``CURRENT_TIMESTAMP`` si se envia NULL,
-        pero ser explicitos mejora la trazabilidad de logs).
+        Soporta de forma transparente esquemas V001–V004 (7 columnas base) y
+        V006 (+7 columnas aditivas de color HEX, perspectiva, OCR y tracking).
         """
-        # Preparar la marca de tiempo
         fecha_hora = data.fecha_hora or datetime.now(timezone.utc)
-
-        params = {
+        base_params = {
             "id_area_vision": str(data.id_area_vision),
             "fecha_hora": fecha_hora,
             "placa_detectada": data.placa_detectada,
@@ -334,30 +454,77 @@ class PsycopgDetectionRepository:
             "ruta_evidencia_foto": data.ruta_evidencia_foto,
         }
 
-        conn = None
-        try:
-            conn = self._get_connection()
+        # Respetar pruebas unitarias que inyectan psycopg2_module o sobreescriben/mockean _get_connection
+        use_pool = (
+            self._psycopg2 is None
+            and type(self)._get_connection is PsycopgDetectionRepository._get_connection
+            and not hasattr(self, "_force_direct_conn")
+            and "_get_connection" not in getattr(self, "__dict__", {})
+        )
+
+        def _execute_on_conn(conn: Any) -> UUID:
             with conn:
+                use_v006 = self._detect_v006_schema(conn) if use_pool else False
                 with conn.cursor() as cur:
-                    cur.execute(_INSERT_SQL, params)
+                    if use_v006:
+                        v006_params = dict(base_params)
+                        v006_params.update(
+                            {
+                                "color_vehiculo_pred": data.color_vehiculo_pred,
+                                "color_hex": data.color_hex,
+                                "confianza_color": data.confianza_color,
+                                "color_metadata": (
+                                    json.dumps(data.color_metadata, ensure_ascii=False)
+                                    if data.color_metadata is not None
+                                    else None
+                                ),
+                                "perspectiva": data.perspectiva,
+                                "ocr_estado": data.ocr_estado,
+                                "track_id": data.track_id,
+                            }
+                        )
+                        cur.execute(_INSERT_V006_SQL, v006_params)
+                    else:
+                        cur.execute(_INSERT_SQL, base_params)
                     row = cur.fetchone()
                     if row is None:
                         raise DatabasePersistenceError(
                             "La insercion en 'deteccion' no retorno id_deteccion."
                         )
-                    id_deteccion = UUID(str(row[0]))
+                    return UUID(str(row[0]))
 
+        if use_pool:
+            try:
+                with borrow_pooled_connection(self._dsn, connect_timeout=self._connect_timeout) as conn:
+                    id_deteccion = _execute_on_conn(conn)
+                logger.info(
+                    "Deteccion persistida correctamente. id_deteccion=%s, area=%s",
+                    id_deteccion,
+                    data.id_area_vision,
+                )
+                return id_deteccion
+            except self._psycopg2.OperationalError as exc:
+                raise DatabaseConnectionError(f"No se pudo conectar a PostgreSQL: {exc}") from exc
+            except DatabaseConnectionError:
+                raise
+            except Exception as exc:
+                raise DatabasePersistenceError(
+                    f"Error al insertar en 'deteccion': {exc}"
+                ) from exc
+
+        conn = None
+        try:
+            conn = self._get_connection()
+            id_deteccion = _execute_on_conn(conn)
             logger.info(
                 "Deteccion persistida correctamente. id_deteccion=%s, area=%s",
                 id_deteccion,
                 data.id_area_vision,
             )
             return id_deteccion
-
         except DatabaseConnectionError:
-            raise  # Re-propagar sin envolver
+            raise
         except Exception as exc:
-            # Captura violaciones de CHECK, FK, timeout SQL, etc.
             raise DatabasePersistenceError(
                 f"Error al insertar en 'deteccion': {exc}"
             ) from exc

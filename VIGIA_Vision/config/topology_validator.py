@@ -10,8 +10,8 @@ el ciclo de captura e inferencia antes de que el motor empiece a procesar imáge
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Any, List, Optional, Protocol
+from dataclasses import dataclass, field
+from typing import Any, Dict, List, Mapping, Optional, Protocol, Tuple
 from uuid import UUID
 
 
@@ -46,12 +46,15 @@ class TopologyValidationError(Exception):
 
 @dataclass(frozen=True)
 class CameraConfigDTO:
-    """Configuración inmutable de cámara según esquema PostgreSQL 'camara'."""
+    """Configuración inmutable de cámara según esquema PostgreSQL 'camara' (V001–V006)."""
     id_camara: UUID
     codigo: str
     nombre: str
     uri_stream: str
     activa: bool
+    perspectiva: str = "FRONTAL"
+    carril: Optional[str] = None
+    perfil_procesamiento: Optional[Mapping[str, Any]] = None
 
 
 @dataclass(frozen=True)
@@ -71,11 +74,24 @@ class AreaConfigDTO:
 
 @dataclass(frozen=True)
 class OperationalTopologyDTO:
-    """Topología operativa validada de la caseta (Entrada y Salida)."""
+    """
+    Topología operativa validada de la caseta (Entrada, Salida y cámaras
+    adicionales registradas en PostgreSQL, ej. perspectivas traseras).
+    """
     cam_entrada: CameraConfigDTO
     area_entrada: AreaConfigDTO
     cam_salida: CameraConfigDTO
     area_salida: AreaConfigDTO
+    extra_bindings: Tuple[Tuple[CameraConfigDTO, AreaConfigDTO], ...] = field(default_factory=tuple)
+
+    @property
+    def all_bindings(self) -> Tuple[Tuple[CameraConfigDTO, AreaConfigDTO], ...]:
+        """Retorna todas las parejas (cámara, área) activas en orden determinista."""
+        return (
+            (self.cam_entrada, self.area_entrada),
+            (self.cam_salida, self.area_salida),
+            *self.extra_bindings,
+        )
 
 
 @dataclass(frozen=True)
@@ -186,19 +202,22 @@ class TopologyValidator:
                 error_detail=f"La cámara operativa '{self.CODIGO_CAM_SALIDA}' existe pero está deshabilitada (activa=False).",
             )
 
-        # Regla 4 (R4 - VAL-AREAS-TOTAL): Deben existir exactamente dos áreas activas en todo el sistema
+        # Regla 4 (R4 - VAL-AREAS-TOTAL): Deben existir al menos 2 áreas activas y
+        # exactamente 1 área activa por cada cámara activa (topología extensible 1:1).
+        active_cameras = [cam for cam in cameras if cam.activa]
         active_areas = [area for area in areas if area.activa]
-        if len(active_areas) != 2:
+        expected_active_areas = max(2, len(active_cameras))
+        if len(active_areas) != expected_active_areas:
             return TopologyValidationResult(
                 is_valid=False,
                 error_code=TopologyErrorCode.ERR_AREAS_TOTAL_INVALIDO,
                 error_detail=(
-                    f"Se esperaban exactamente 2 áreas de visión activas en el sistema, "
-                    f"pero se encontraron {len(active_areas)}."
+                    f"Se esperaban exactamente {expected_active_areas} áreas de visión activas "
+                    f"(1 por cámara activa), pero se encontraron {len(active_areas)}."
                 ),
             )
 
-        # Regla 5 (R5 - VAL-ASOC-1A1): Exactamente un área activa asociada a cada cámara operativa
+        # Regla 5 (R5 - VAL-ASOC-1A1): Exactamente un área activa asociada a cada cámara activa
         areas_entrada = [a for a in active_areas if a.id_camara == cam_entrada.id_camara]
         areas_salida = [a for a in active_areas if a.id_camara == cam_salida.id_camara]
 
@@ -225,6 +244,33 @@ class TopologyValidator:
         area_entrada = areas_entrada[0]
         area_salida = areas_salida[0]
 
+        extra_bindings: List[Tuple[CameraConfigDTO, AreaConfigDTO]] = []
+        base_cam_ids = {cam_entrada.id_camara, cam_salida.id_camara}
+        for extra_cam in active_cameras:
+            if extra_cam.id_camara in base_cam_ids:
+                continue
+            extra_cam_areas = [a for a in active_areas if a.id_camara == extra_cam.id_camara]
+            if len(extra_cam_areas) != 1:
+                return TopologyValidationResult(
+                    is_valid=False,
+                    error_code=TopologyErrorCode.ERR_ASOCIACION_AREA_CAMARA,
+                    error_detail=(
+                        f"La cámara adicional '{extra_cam.codigo}' tiene {len(extra_cam_areas)} áreas activas asociadas. "
+                        f"Se requiere exactamente 1."
+                    ),
+                )
+            extra_area = extra_cam_areas[0]
+            if extra_area.tipo_movimiento not in (self.MOVIMIENTO_ENTRADA, self.MOVIMIENTO_SALIDA):
+                return TopologyValidationResult(
+                    is_valid=False,
+                    error_code=TopologyErrorCode.ERR_MOVIMIENTO_INVERTIDO,
+                    error_detail=(
+                        f"El área activa '{extra_area.codigo}' de '{extra_cam.codigo}' tiene "
+                        f"tipo_movimiento='{extra_area.tipo_movimiento}' inválido."
+                    ),
+                )
+            extra_bindings.append((extra_cam, extra_area))
+
         # Regla 6 (R6 - VAL-MOV-ENTRADA): El área de CAM-ENTRADA debe ser 'ENTRADA'
         if area_entrada.tipo_movimiento != self.MOVIMIENTO_ENTRADA:
             return TopologyValidationResult(
@@ -248,7 +294,12 @@ class TopologyValidator:
             )
 
         # Regla 8 (R8 - VAL-ROI-GEOM): Validación geométrica de coordenadas ROI no degeneradas
-        for area, cam_cod in ((area_entrada, self.CODIGO_CAM_ENTRADA), (area_salida, self.CODIGO_CAM_SALIDA)):
+        all_pairs_to_check = [
+            (area_entrada, self.CODIGO_CAM_ENTRADA),
+            (area_salida, self.CODIGO_CAM_SALIDA),
+            *((area_e, cam_e.codigo) for cam_e, area_e in extra_bindings),
+        ]
+        for area, cam_cod in all_pairs_to_check:
             roi_valid, roi_error = self._validate_roi_geometry(area)
             if not roi_valid:
                 return TopologyValidationResult(
@@ -259,12 +310,13 @@ class TopologyValidator:
                     ),
                 )
 
-        # Topología válida y nominal completa
+        # Topología válida y nominal completa (extensible a cámaras adicionales)
         topology_dto = OperationalTopologyDTO(
             cam_entrada=cam_entrada,
             area_entrada=area_entrada,
             cam_salida=cam_salida,
             area_salida=area_salida,
+            extra_bindings=tuple(extra_bindings),
         )
 
         return TopologyValidationResult(

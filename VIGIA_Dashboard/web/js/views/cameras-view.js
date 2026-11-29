@@ -466,6 +466,18 @@ export async function renderCamerasView({
         updateStreamOrientation(streamImg, mediaBox);
       });
 
+      // Panel reactivo de Control de Acceso, Autorización y Barrera Arduino (VISION-IOT-05)
+      const accessSection = document.createElement('div');
+      accessSection.className = 'camera-access-control-panel';
+      accessSection.hidden = true;
+      accessSection.style.marginTop = '0.75rem';
+      accessSection.style.padding = '0.75rem';
+      accessSection.style.borderRadius = '8px';
+      accessSection.style.border = '1px solid #cbd5e1';
+      accessSection.style.background = '#f8fafc';
+      accessSection.style.fontSize = '0.85rem';
+      camRefs.accessSection = accessSection;
+
       // Guardar referencias para actualización reactiva vía polling
       cameraCardRefs.set(cam.codigo, camRefs);
 
@@ -514,6 +526,7 @@ export async function renderCamerasView({
       }
 
       card.appendChild(areasSection);
+      card.appendChild(accessSection);
 
       // Pie de tarjeta con identificador UUID relacional
       const cardFoot = document.createElement('footer');
@@ -644,6 +657,64 @@ export async function renderCamerasView({
                 roiBadge.textContent = 'EN ZONA ROI';
                 refs.detInfo.appendChild(roiBadge);
               }
+
+              const colorItems = Array.isArray(statusData.vehicle_color_results) && statusData.vehicle_color_results.length > 0
+                ? statusData.vehicle_color_results
+                : (typeof statusData.vehicle_color_pred === 'string' && statusData.vehicle_color_pred.trim() !== ''
+                  ? [{
+                      vehicle_type_pred: statusData.tipo_vehiculo,
+                      color: statusData.vehicle_color_pred,
+                      color_confidence: statusData.vehicle_color_confidence,
+                      color_hex: statusData.vehicle_color_hex || null
+                    }]
+                  : []);
+
+              colorItems.forEach((item, idx) => {
+                const rawColor = typeof item?.color === 'string' ? item.color.trim().toUpperCase() : '';
+                if (!rawColor) return;
+                const isUnknown = rawColor === 'UNKNOWN';
+                const colorPct = !isUnknown && typeof item.color_confidence === 'number'
+                  ? Math.round(item.color_confidence * 100)
+                  : null;
+                const rawHex = !isUnknown && typeof item?.color_hex === 'string' && /^#[0-9A-Fa-f]{6}$/.test(item.color_hex.trim())
+                  ? item.color_hex.trim().toUpperCase()
+                  : null;
+                const prefix = colorItems.length > 1
+                  ? `#${idx + 1} ${(item.vehicle_type_pred || statusData.tipo_vehiculo || 'VEH').toUpperCase()}`
+                  : 'COLOR';
+                const colorBadge = document.createElement('span');
+                colorBadge.className = isUnknown
+                  ? 'camera-detection-color camera-detection-color--unknown'
+                  : 'camera-detection-color';
+                if (rawHex) {
+                  const swatch = document.createElement('span');
+                  swatch.className = 'camera-color-swatch';
+                  swatch.style.display = 'inline-block';
+                  swatch.style.width = '10px';
+                  swatch.style.height = '10px';
+                  swatch.style.borderRadius = '50%';
+                  swatch.style.marginRight = '5px';
+                  swatch.style.verticalAlign = 'middle';
+                  swatch.style.border = '1px solid rgba(15,23,42,0.35)';
+                  swatch.style.background = rawHex;
+                  colorBadge.appendChild(swatch);
+                  colorBadge.appendChild(
+                    document.createTextNode(`${prefix}: ${rawColor} ${rawHex}${colorPct !== null ? ` (${colorPct}%)` : ''}`)
+                  );
+                } else {
+                  colorBadge.textContent = `${prefix}: ${rawColor}${colorPct !== null ? ` (${colorPct}%)` : ''}`;
+                }
+                refs.detInfo.appendChild(colorBadge);
+              });
+              const plateVal = statusData.plate_text || statusData.access_control?.plate_normalized;
+              if (plateVal) {
+                const plateBadge = document.createElement('span');
+                plateBadge.className = 'camera-detection-roi';
+                plateBadge.style.background = '#0f172a';
+                plateBadge.style.color = '#f8fafc';
+                plateBadge.textContent = `PLACA: ${plateVal}`;
+                refs.detInfo.appendChild(plateBadge);
+              }
             } else if (statusData.status && statusData.status !== 'DESCONOCIDO' && statusData.status !== 'EN_ESPERA') {
               // Inferencia confirmada por el coordinador sin detección de vehículos
               refs.detInfo.textContent = 'Sin vehículos detectados';
@@ -653,6 +724,58 @@ export async function renderCamerasView({
           } else {
             // Si no está transmitiendo, no presentar datos de detección como actuales
             refs.detInfo.textContent = 'DETECCIONES NO DISPONIBLES';
+          }
+
+          // Renderizar panel de Control de Acceso, Propietario, Transacción y Barrera Arduino (VISION-IOT-05)
+          if (refs.accessSection && statusData.access_control) {
+            const ac = statusData.access_control;
+            const barrier = ac.barrier || {};
+            const latestTx = Array.isArray(statusData.recent_transactions) && statusData.recent_transactions.length > 0
+              ? statusData.recent_transactions[0]
+              : null;
+
+            const displayPlate = ac.plate_normalized || statusData.plate_text || latestTx?.placa_efectiva || 'EN ESPERA';
+            const displayRawPlate = ac.plate_raw || statusData.plate_raw_text || displayPlate;
+            const displayOwner = ac.owner_name || latestTx?.nombre_propietario || 'Sin propietario asociado';
+            const displayAuth = ac.authorization_status
+              || (latestTx?.resultado_acceso === 'PERMITIDO' ? 'AUTORIZADO' : (latestTx?.resultado_acceso === 'DENEGADO' ? 'NO_AUTORIZADO' : 'EN_ESPERA'));
+            const displayResultado = ac.resultado_acceso || latestTx?.resultado_acceso || 'EN_ESPERA';
+            const displayMotivo = ac.motivo_decision || latestTx?.motivo_decision || ac.ui_state || 'IDLE';
+            const displayTxId = ac.id_evento_acceso || latestTx?.id_evento_acceso || 'Sin transacción activa';
+            const barrierState = barrier.barrier_state || 'CLOSED';
+            const isOpen = barrierState === 'OPEN';
+            const isAuthorized = displayAuth === 'AUTORIZADO' || displayResultado === 'PERMITIDO';
+            const isDenied = displayAuth === 'NO_AUTORIZADO' || (displayResultado === 'DENEGADO' && displayPlate !== 'EN ESPERA');
+
+            refs.accessSection.hidden = false;
+            refs.accessSection.style.borderColor = isOpen || isAuthorized
+              ? '#16a34a'
+              : (isDenied ? '#dc2626' : '#cbd5e1');
+            refs.accessSection.style.background = isOpen || isAuthorized
+              ? '#f0fdf4'
+              : (isDenied ? '#fef2f2' : '#f8fafc');
+
+            const remText = isOpen && typeof barrier.remaining_open_seconds === 'number'
+              ? ` (${barrier.remaining_open_seconds}s restantes de ${barrier.open_duration_target_seconds || 20}s)`
+              : '';
+
+            refs.accessSection.innerHTML = `
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;font-weight:700;color:#0f172a;">
+                <span>CONTROL DE ACCESO Y BARRERA FÍSICA</span>
+                <span data-testid="barrier-state-badge" style="padding:2px 8px;border-radius:999px;font-size:0.75rem;background:${isOpen ? '#16a34a' : '#dc2626'};color:#fff;">
+                  BARRERA: ${barrierState}${remText}
+                </span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.35rem 0.75rem;color:#334155;">
+                <div><strong>Matrícula:</strong> <span data-testid="access-plate">${displayPlate}${displayRawPlate && displayRawPlate !== displayPlate ? ` (${displayRawPlate})` : ''}</span></div>
+                <div><strong>Propietario:</strong> <span data-testid="access-owner">${displayOwner}</span></div>
+                <div><strong>Autorización:</strong> <span data-testid="access-auth-status" style="font-weight:700;color:${isAuthorized ? '#15803d' : (isDenied ? '#b91c1c' : '#475569')};">${displayAuth} (${displayMotivo})</span></div>
+                <div><strong>Actuador (${barrier.arduino_port || 'COM'}):</strong> <span>LED Rojo: ${barrier.red_led || 'ON'} · LED Verde: ${barrier.green_led || 'OFF'} · Servo: ${barrier.servo_position_deg ?? 0}°</span></div>
+                <div style="grid-column:1 / -1;font-family:monospace;font-size:0.78rem;color:#475569;">
+                  <strong>Transacción (evento_acceso):</strong> <span data-testid="access-tx-id">${displayTxId}</span>
+                </div>
+              </div>
+            `;
           }
         }
       } finally {

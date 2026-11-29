@@ -1,6 +1,6 @@
 {
   "benchmark_phase": "VISION-07B.1",
-  "timestamp_utc": "2026-11-17T02:57:54.067235+00:00",
+  "timestamp_utc": "2026-11-21T18:36:48.715868+00:00",
   "classifier_module": "VIGIA_Vision.detection.color_classifier.VehicleColorClassifier",
   "suites": {
     "suite_1_gt_corpus_185": {
@@ -344,6 +344,6 @@
       "identity_association_integrity": true
     }
   },
-  "total_benchmark_runtime_sec": 0.232,
+  "total_benchmark_runtime_sec": 0.524,
   "verdict": "APPROVED — ALL 10 SUITES PASSED"
 }

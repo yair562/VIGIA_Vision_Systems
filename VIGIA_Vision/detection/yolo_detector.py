@@ -254,6 +254,7 @@ class YoloDetectorConfig:
     frontal_aux_enabled: bool = True
     frontal_aux_imgsz: Optional[int] = 384
     frontal_aux_trigger_confidence: float = 0.70
+    frontal_aux_empty_stride: int = 1
 
     def __post_init__(self) -> None:
         if isinstance(self.confidence_threshold, bool) or not isinstance(
@@ -351,6 +352,15 @@ class YoloDetectorConfig:
         ):
             raise ValueError(
                 f"frontal_aux_trigger_confidence={self.frontal_aux_trigger_confidence!r} debe estar en (0.0, 1.0]."
+            )
+
+        if (
+            isinstance(self.frontal_aux_empty_stride, bool)
+            or not isinstance(self.frontal_aux_empty_stride, int)
+            or self.frontal_aux_empty_stride < 1
+        ):
+            raise ValueError(
+                f"frontal_aux_empty_stride={self.frontal_aux_empty_stride!r} debe ser un entero >= 1."
             )
 
         object.__setattr__(self, "confidence_threshold", float(self.confidence_threshold))
@@ -647,6 +657,11 @@ def load_yolo_config_from_env(
         allow_none=False,
     )
     assert frontal_aux_trigger_conf is not None
+    frontal_aux_empty_stride = _parse_positive_int(
+        _get_env_setting("VIGIA_YOLO_FRONTAL_AUX_EMPTY_STRIDE", None),
+        "VIGIA_YOLO_FRONTAL_AUX_EMPTY_STRIDE",
+        default=5,
+    )
 
     return YoloDetectorConfig(
         model_path=str(resolved_model_path),
@@ -662,6 +677,7 @@ def load_yolo_config_from_env(
         frontal_aux_enabled=frontal_aux_enabled,
         frontal_aux_imgsz=frontal_aux_imgsz,
         frontal_aux_trigger_confidence=frontal_aux_trigger_conf,
+        frontal_aux_empty_stride=frontal_aux_empty_stride,
     )
 
 
@@ -734,6 +750,8 @@ class YoloVehicleDetector:
         self._last_inference_at: Optional[str] = None
         self._frontal_aux_triggers: int = 0
         self._frontal_aux_recoveries: int = 0
+        self._frontal_aux_skipped_empty: int = 0
+        self._empty_frame_counters: Dict[str, int] = {}
         self._duplicates_suppressed: int = 0
         self._last_inference_model: Optional[str] = None
         self._inferences_by_model: Dict[str, int] = {}
@@ -883,6 +901,7 @@ class YoloVehicleDetector:
                 "frontal_aux_enabled": self._config.frontal_aux_enabled,
                 "frontal_aux_imgsz": self._config.frontal_aux_imgsz if self._config.frontal_aux_enabled else None,
                 "frontal_aux_trigger_confidence": self._config.frontal_aux_trigger_confidence,
+                "frontal_aux_empty_stride": self._config.frontal_aux_empty_stride,
                 "fallback_enabled": self._config.fallback_enabled or self._using_fallback,
                 "using_fallback": self._using_fallback,
                 "fallback_reason": self._fallback_reason,
@@ -900,6 +919,7 @@ class YoloVehicleDetector:
                     "last_recovery_ms": self._last_recovery_ms,
                     "frontal_aux_triggers": self._frontal_aux_triggers,
                     "frontal_aux_recoveries": self._frontal_aux_recoveries,
+                    "frontal_aux_skipped_empty": self._frontal_aux_skipped_empty,
                     "duplicates_suppressed": self._duplicates_suppressed,
                     "latency_mean_ms": lat["mean_ms"],
                     "latency_p50_ms": lat["p50_ms"],
@@ -1348,6 +1368,9 @@ class YoloVehicleDetector:
         frame_width: int,
         frame_height: int,
         cfg: YoloDetectorConfig,
+        *,
+        camera_code: Optional[str] = None,
+        empty_aux_stride: Optional[int] = None,
     ) -> Sequence[RawVehicleDetection]:
         """
         Ejecuta el pase primario de inferencia y, cuando está habilitado el modo
@@ -1395,6 +1418,8 @@ class YoloVehicleDetector:
         final_candidates = primary_dedup
 
         # Sonda auxiliar multiescala condicional para recuperación de vehículos frontales
+        # (VISION-06A: cadencia controlada `frontal_aux_empty_stride` en escenas vacías para
+        # evitar doble pasada GPU continua sin perder recuperación ante candidatos débiles)
         if (
             use_advanced_frontal
             and cfg.frontal_aux_enabled
@@ -1404,7 +1429,29 @@ class YoloVehicleDetector:
             trigger_conf = cfg.frontal_aux_trigger_confidence
             has_strong = any(d.confidence >= trigger_conf for d in primary_dedup)
             has_weak = any(candidate_floor <= d.confidence < trigger_conf for d in primary_dedup)
-            if not has_strong or has_weak:
+            cam_key = (camera_code or "__DEFAULT__").strip().upper()
+            eff_stride = (
+                int(empty_aux_stride)
+                if (empty_aux_stride is not None and int(empty_aux_stride) >= 1)
+                else int(cfg.frontal_aux_empty_stride)
+            )
+
+            should_run_aux = False
+            if has_strong:
+                self._empty_frame_counters[cam_key] = 0
+                should_run_aux = False
+            elif has_weak:
+                self._empty_frame_counters[cam_key] = 0
+                should_run_aux = True
+            else:
+                empty_count = self._empty_frame_counters.get(cam_key, 0) + 1
+                self._empty_frame_counters[cam_key] = empty_count
+                if eff_stride <= 1 or ((empty_count - 1) % eff_stride == 0):
+                    should_run_aux = True
+                else:
+                    self._frontal_aux_skipped_empty += 1
+
+            if should_run_aux:
                 self._frontal_aux_triggers += 1
                 aux_cfg = replace(cfg, imgsz=cfg.frontal_aux_imgsz)
                 aux_kwargs = self._build_predict_kwargs(frame, aux_cfg)
@@ -1461,6 +1508,7 @@ class YoloVehicleDetector:
         *,
         camera_code: Optional[str] = None,
         max_wait_ms: Optional[float] = None,
+        empty_aux_stride: Optional[int] = None,
     ) -> Sequence[RawVehicleDetection]:
         """
         Ejecuta la inferencia sobre un fotograma BGR uint8 y extrae las detecciones de vehículos.
@@ -1524,6 +1572,8 @@ class YoloVehicleDetector:
                     frame_width,
                     frame_height,
                     self._config,
+                    camera_code=camera_code,
+                    empty_aux_stride=empty_aux_stride,
                 )
                 self._record_inference_success_locked(t_inf0)
                 return parsed

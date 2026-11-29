@@ -89,7 +89,13 @@ from VIGIA_Core.repository.user_repository import (
 )
 from VIGIA_Core.security.password_hasher import hash_password
 from VIGIA_Vision.capture.registry import BoundCameraSlot, UnregisteredCameraError
+from VIGIA_API.runtime_guard import (
+    DuplicateInstanceError,
+    ExclusiveBindMixin,
+    SingleInstanceGuard,
+)
 from VIGIA_API.usb_worker import CameraPullWorkerManager
+from VIGIA_API.vision_serializer import serialize_vehicle_color_attributes
 from VIGIA_Vision.capture.sources import (
     MobilePushFrameBuffer,
     OpenCVCaptureSource,
@@ -121,6 +127,21 @@ from VIGIA_Vision.runtime.evidence_storage import (
     IEvidenceStorageService,
     LocalDiskEvidenceStorage,
     render_annotated_frame,
+)
+from VIGIA_Automation.access_service import AccessAuthorizationService
+from VIGIA_Core.repository.access_repository import (
+    IAccessEventRepository,
+    IVehicleAuthorizationRepository,
+    PsycopgAccessEventRepository,
+    PsycopgVehicleAuthorizationRepository,
+)
+from VIGIA_Core.runtime.barrier_controller import (
+    AccessControlOrchestrator,
+    BarrierHardwareController,
+)
+from VIGIA_Vision.plate_recognition.recognizer import (
+    IPlateRecognizer,
+    PaddleOcrPlateRecognizer,
 )
 
 logger = logging.getLogger(__name__)
@@ -574,6 +595,58 @@ def create_ingest_app(
 
     app.config["COORDINATOR"] = resolved_coordinator
 
+    # Integración E2E: OCR + PostgreSQL Autorización + Transacción evento_acceso + Arduino UNO (VISION-IOT-05)
+    resolved_vehicle_auth_repo: Optional[IVehicleAuthorizationRepository] = None
+    resolved_access_event_repo: Optional[IAccessEventRepository] = None
+    resolved_barrier_ctrl: Optional[BarrierHardwareController] = None
+    resolved_access_orch: Optional[AccessControlOrchestrator] = None
+
+    if not explicit_allow_mem:
+        try:
+            if resolved_dsn is None:
+                resolved_dsn = resolve_database_dsn()
+            resolved_vehicle_auth_repo = PsycopgVehicleAuthorizationRepository(dsn=resolved_dsn)
+            resolved_access_event_repo = PsycopgAccessEventRepository(dsn=resolved_dsn)
+        except Exception as repo_exc:
+            logger.warning("No se pudieron inicializar repositorios de control de acceso: %s", repo_exc)
+
+    if (
+        resolved_coordinator is not None
+        and resolved_vehicle_auth_repo is not None
+        and resolved_access_event_repo is not None
+    ):
+        raw_open_sec = os.environ.get("VIGIA_BARRIER_OPEN_SECONDS", "10.0").strip()
+        try:
+            open_duration_s = float(raw_open_sec)
+        except ValueError:
+            open_duration_s = 10.0
+
+        resolved_barrier_ctrl = BarrierHardwareController(open_duration_seconds=open_duration_s)
+        raw_iot_flag = os.environ.get("VIGIA_ENABLE_ARDUINO_IOT", "1").strip().lower()
+        if raw_iot_flag not in ("0", "false", "no", "off"):
+            resolved_barrier_ctrl.initialize_closed()
+
+        auth_logic_svc = AccessAuthorizationService(vehicle_repository=resolved_vehicle_auth_repo)
+        resolved_access_orch = AccessControlOrchestrator(
+            authorization_service=auth_logic_svc,
+            access_event_repository=resolved_access_event_repo,
+            barrier_controller=resolved_barrier_ctrl,
+        )
+
+        raw_ocr_flag = os.environ.get("VIGIA_ENABLE_PLATE_OCR", "1").strip().lower()
+        if raw_ocr_flag not in ("0", "false", "no", "off") and getattr(resolved_coordinator, "_plate_recognizer", None) is None:
+            ocr_recognizer = PaddleOcrPlateRecognizer()
+            resolved_coordinator.set_plate_recognizer(
+                ocr_recognizer,
+                ocr_skip_predicate=resolved_access_orch.should_skip_ocr,
+            )
+        resolved_coordinator.register_consumer(resolved_access_orch)
+
+    app.config["VEHICLE_AUTH_REPOSITORY"] = resolved_vehicle_auth_repo
+    app.config["ACCESS_EVENT_REPOSITORY"] = resolved_access_event_repo
+    app.config["BARRIER_CONTROLLER"] = resolved_barrier_ctrl
+    app.config["ACCESS_ORCHESTRATOR"] = resolved_access_orch
+
     # Ruta a la interfaz móvil y al Dashboard web en VIGIA_Dashboard
     repo_root = Path(__file__).resolve().parent.parent
     default_html = repo_root / "VIGIA_Dashboard" / "mobile" / "index.html"
@@ -617,6 +690,7 @@ def create_ingest_app(
 
     _usb_mgr_ref = weakref.ref(usb_worker_manager)
     _coord_ref = weakref.ref(resolved_coordinator) if resolved_coordinator is not None else None
+    _barrier_ref = weakref.ref(resolved_barrier_ctrl) if resolved_barrier_ctrl is not None else None
 
     def _cleanup_usb_workers_on_exit() -> None:
         mgr = _usb_mgr_ref()
@@ -625,6 +699,13 @@ def create_ingest_app(
                 mgr.stop_all(clear_frames=False, timeout=3.0)
             except Exception as exc:
                 logger.warning("Error deteniendo workers USB en salida: %s", exc)
+        if _barrier_ref is not None:
+            b_obj = _barrier_ref()
+            if b_obj is not None:
+                try:
+                    b_obj.shutdown()
+                except Exception as exc:
+                    logger.warning("Error cerrando controlador de barrera en salida: %s", exc)
         if _coord_ref is not None:
             coord_obj = _coord_ref()
             if coord_obj is not None:
@@ -1488,6 +1569,9 @@ def create_ingest_app(
                     "codigo": cam.codigo,
                     "nombre": cam.nombre,
                     "activa": bool(cam.activa),
+                    "perspectiva": getattr(cam, "perspectiva", "FRONTAL"),
+                    "carril": getattr(cam, "carril", None),
+                    "perfil_procesamiento": getattr(cam, "perfil_procesamiento", None),
                     "areas": areas_by_cam.get(cam.id_camara, []),
                     "is_transmitting": is_tx,
                     "last_frame_seconds_ago": round(now_ts - cam_entry.get("timestamp", 0.0), 1) if cam_entry else None,
@@ -1496,6 +1580,7 @@ def create_ingest_app(
                         "status": cam_entry.get("status", "SIN_SENAL"),
                         "vehicle_detected": cam_entry.get("vehicle_detected", False),
                         "vehicle_type": cam_entry.get("tipo_vehiculo"),
+                        "vehicle_color_hex": cam_entry.get("vehicle_color_hex"),
                         "confianza": cam_entry.get("confianza"),
                         "in_roi": cam_entry.get("in_roi", 0),
                         "sequence": cam_entry.get("sequence"),
@@ -1843,6 +1928,9 @@ def create_ingest_app(
                         "vehicle_detected": False,
                         "tipo_vehiculo": None,
                         "confianza": None,
+                        "vehicle_color_pred": None,
+                        "vehicle_color_confidence": None,
+                        "vehicle_color_results": [],
                         "detections_count": 0,
                         "in_roi_now": 0,
                         "detection_persisted": False,
@@ -1936,7 +2024,15 @@ def create_ingest_app(
             logger.warning("Fallo al anotar fotograma para streaming en cámara '%s': %s", codigo_camara, annot_exc)
             live_jpeg = raw_bytes
 
+        color_attrs = serialize_vehicle_color_attributes(envelope, vr)
+
         cam_code_clean = codigo_camara.strip().upper()
+        access_orch: Optional[AccessControlOrchestrator] = app.config.get("ACCESS_ORCHESTRATOR")
+        cam_access_status = (
+            access_orch.get_camera_access_status(cam_code_clean)
+            if access_orch is not None
+            else None
+        )
         cam_cond = _get_camera_condition(cam_code_clean)
         with cam_cond:
             _latest_camera_frames[cam_code_clean] = {
@@ -1947,6 +2043,14 @@ def create_ingest_app(
                 "vehicle_detected": bool(vr.vehicle_detected),
                 "tipo_vehiculo": vr.vehicle_type_pred,
                 "confianza": vr.vehicle_confidence,
+                "plate_located": bool(vr.plate_located),
+                "plate_text": vr.plate_text,
+                "plate_raw_text": getattr(envelope, "plate_raw_text", None),
+                "plate_confidence": vr.plate_confidence,
+                "id_deteccion": persisted_id,
+                "vehicle_color_pred": color_attrs["vehicle_color_pred"],
+                "vehicle_color_confidence": color_attrs["vehicle_color_confidence"],
+                "vehicle_color_results": color_attrs["vehicle_color_results"],
                 "in_roi": envelope.metrics.in_roi_now if envelope else 0,
                 "latency_ms": round((time.time() - start_push_time) * 1000),
             }
@@ -1965,6 +2069,14 @@ def create_ingest_app(
                 "vehicle_detected": vr.vehicle_detected,
                 "tipo_vehiculo": vr.vehicle_type_pred,
                 "confianza": vr.vehicle_confidence,
+                "plate_located": vr.plate_located,
+                "plate_text": vr.plate_text,
+                "plate_raw_text": getattr(envelope, "plate_raw_text", None),
+                "plate_confidence": vr.plate_confidence,
+                "access_control": cam_access_status,
+                "vehicle_color_pred": color_attrs["vehicle_color_pred"],
+                "vehicle_color_confidence": color_attrs["vehicle_color_confidence"],
+                "vehicle_color_results": color_attrs["vehicle_color_results"],
                 "detections_count": len(envelope.detections_in_roi),
                 "in_roi_now": envelope.metrics.in_roi_now,
                 "total_detected_in_frame": envelope.metrics.total_detected_in_frame,
@@ -2177,56 +2289,152 @@ def create_ingest_app(
 
         cond = _get_camera_condition(codigo_clean)
         with cond:
-            frame_info = _latest_camera_frames.get(codigo_clean)
-            now = time.time()
-            is_transmitting = bool(frame_info and (now - frame_info.get("timestamp", 0.0) < 4.0))
+            raw_info = _latest_camera_frames.get(codigo_clean)
+            frame_info = dict(raw_info) if raw_info is not None else None
 
-            operational_state = "EN_ESPERA"
-            if frame_info:
-                age = now - frame_info.get("timestamp", 0.0)
-                last_vis_status = frame_info.get("status", "")
-                if last_vis_status in ("CAMERA_ERROR", "PROCESSING_ERROR", "PERSISTENCE_ERROR"):
-                    operational_state = "ERROR"
-                elif age < 4.0:
-                    operational_state = "TRANSMITIENDO"
-                else:
-                    operational_state = "SIN_SEÑAL"
+        # Todas las consultas a PostgreSQL y serialización ocurren FUERA de `with cond:`
+        # para no bloquear el productor de fotogramas ni el stream MJPEG (VISION-06A A1).
+        now = time.time()
+        is_transmitting = bool(frame_info and (now - frame_info.get("timestamp", 0.0) < 4.0))
+
+        operational_state = "EN_ESPERA"
+        if frame_info:
+            age = now - frame_info.get("timestamp", 0.0)
+            last_vis_status = frame_info.get("status", "")
+            if last_vis_status in ("CAMERA_ERROR", "PROCESSING_ERROR", "PERSISTENCE_ERROR"):
+                operational_state = "ERROR"
+            elif age < 4.0:
+                operational_state = "TRANSMITIENDO"
             else:
-                pairing_repo = app.config.get("PAIRING_REPOSITORY")
-                has_enrolled_device = False
-                if pairing_repo:
+                operational_state = "SIN_SEÑAL"
+        else:
+            pairing_repo = app.config.get("PAIRING_REPOSITORY")
+            has_enrolled_device = False
+            if pairing_repo:
+                try:
                     try:
+                        active_devs = pairing_repo.list_active_devices(only_active=True)
+                    except TypeError:
                         active_devs = pairing_repo.list_active_devices()
-                        has_enrolled_device = any(
-                            d.codigo_camara.strip().upper() == codigo_clean and d.activa for d in active_devs
-                        )
-                    except Exception:
-                        pass
-                operational_state = "ENROLADA" if has_enrolled_device else "EN_ESPERA"
+                    has_enrolled_device = any(
+                        d.codigo_camara.strip().upper() == codigo_clean and d.activa for d in active_devs
+                    )
+                except Exception:
+                    pass
+            operational_state = "ENROLADA" if has_enrolled_device else "EN_ESPERA"
 
-            resp = jsonify(
-                {
-                    "ok": True,
-                    "codigo_camara": codigo_clean,
-                    "is_transmitting": is_transmitting,
-                    "operational_state": operational_state,
-                    "last_frame_seconds_ago": round(now - frame_info["timestamp"], 2) if frame_info else None,
-                    "status": (
-                        frame_info.get("status", "DESCONOCIDO")
-                        if is_transmitting
-                        else "EN_ESPERA"
-                    ),
-                    "vehicle_detected": frame_info.get("vehicle_detected", False) if is_transmitting else False,
-                    "tipo_vehiculo": frame_info.get("tipo_vehiculo") if is_transmitting else None,
-                    "confianza": frame_info.get("confianza") if is_transmitting else None,
-                    "in_roi": frame_info.get("in_roi", 0) if is_transmitting else 0,
-                    "sequence": frame_info.get("sequence") if frame_info else None,
-                }
-            )
-            resp.headers["Cache-Control"] = "no-cache, no-store, must-revalidate, max-age=0"
-            resp.headers["Pragma"] = "no-cache"
-            resp.headers["Expires"] = "0"
-            return resp
+        access_orch_st: Optional[AccessControlOrchestrator] = app.config.get("ACCESS_ORCHESTRATOR")
+        cam_access_st = (
+            access_orch_st.get_camera_access_status(codigo_clean)
+            if access_orch_st is not None
+            else None
+        )
+        acc_ev_repo: Optional[IAccessEventRepository] = app.config.get("ACCESS_EVENT_REPOSITORY")
+        recent_tx: List[Dict[str, Any]] = []
+        if acc_ev_repo is not None:
+            try:
+                try:
+                    recent_tx = acc_ev_repo.list_recent_events(limit=5, codigo_camara=codigo_clean)
+                except TypeError:
+                    recent_tx = acc_ev_repo.list_recent_events(limit=5)
+            except Exception:
+                recent_tx = []
+
+        active_access_plate = (
+            cam_access_st.get("plate_normalized")
+            if isinstance(cam_access_st, dict) and cam_access_st.get("has_active_decision")
+            else None
+        )
+        active_access_raw = (
+            cam_access_st.get("plate_raw")
+            if isinstance(cam_access_st, dict) and cam_access_st.get("has_active_decision")
+            else None
+        )
+
+        resp = jsonify(
+            {
+                "ok": True,
+                "codigo_camara": codigo_clean,
+                "is_transmitting": is_transmitting,
+                "operational_state": operational_state,
+                "last_frame_seconds_ago": round(now - frame_info["timestamp"], 2) if frame_info else None,
+                "status": (
+                    frame_info.get("status", "DESCONOCIDO")
+                    if is_transmitting
+                    else "EN_ESPERA"
+                ),
+                "vehicle_detected": frame_info.get("vehicle_detected", False) if is_transmitting else False,
+                "tipo_vehiculo": frame_info.get("tipo_vehiculo") if is_transmitting else None,
+                "confianza": frame_info.get("confianza") if is_transmitting else None,
+                "plate_located": (
+                    bool(frame_info.get("plate_located", False) or active_access_plate)
+                    if is_transmitting
+                    else False
+                ),
+                "plate_text": (
+                    (frame_info.get("plate_text") or active_access_plate)
+                    if is_transmitting
+                    else None
+                ),
+                "plate_raw_text": (
+                    (frame_info.get("plate_raw_text") or active_access_raw)
+                    if is_transmitting
+                    else None
+                ),
+                "plate_confidence": frame_info.get("plate_confidence") if is_transmitting else None,
+                "access_control": cam_access_st,
+                "recent_transactions": recent_tx,
+                "vehicle_color_pred": frame_info.get("vehicle_color_pred") if is_transmitting else None,
+                "vehicle_color_hex": frame_info.get("vehicle_color_hex") if is_transmitting else None,
+                "vehicle_color_confidence": frame_info.get("vehicle_color_confidence") if is_transmitting else None,
+                "vehicle_color_results": frame_info.get("vehicle_color_results", []) if is_transmitting else [],
+                "in_roi": frame_info.get("in_roi", 0) if is_transmitting else 0,
+                "sequence": frame_info.get("sequence") if frame_info else None,
+            }
+        )
+        resp.headers["Cache-Control"] = "no-cache, no-store, must-revalidate, max-age=0"
+        resp.headers["Pragma"] = "no-cache"
+        resp.headers["Expires"] = "0"
+        return resp
+
+    @app.route("/api/v1/access-control/status", methods=["GET"])
+    @require_rbac("ADMINISTRADOR", "GUARDIA")
+    def get_access_control_status():
+        """
+        Retorna el estado integral del subsistema de control de acceso y barrera física
+        (Arduino UNO), junto con los vehículos registrados y las transacciones recientes.
+        """
+        access_orch_gl: Optional[AccessControlOrchestrator] = app.config.get("ACCESS_ORCHESTRATOR")
+        barrier_ctrl_gl: Optional[BarrierHardwareController] = app.config.get("BARRIER_CONTROLLER")
+        veh_repo_gl: Optional[IVehicleAuthorizationRepository] = app.config.get("VEHICLE_AUTH_REPOSITORY")
+        ev_repo_gl: Optional[IAccessEventRepository] = app.config.get("ACCESS_EVENT_REPOSITORY")
+
+        global_snap = access_orch_gl.get_global_status() if access_orch_gl else {}
+        barrier_snap = barrier_ctrl_gl.get_status_snapshot() if barrier_ctrl_gl else None
+
+        vehicles_list: List[Dict[str, Any]] = []
+        if veh_repo_gl is not None:
+            try:
+                vehicles_list = [v.to_dict() for v in veh_repo_gl.list_all_vehicles()]
+            except Exception as exc:
+                logger.warning("Error consultando vehículos en /api/v1/access-control/status: %s", exc)
+
+        tx_list: List[Dict[str, Any]] = []
+        if ev_repo_gl is not None:
+            try:
+                tx_list = ev_repo_gl.list_recent_events(limit=20)
+            except Exception as exc:
+                logger.warning("Error consultando transacciones en /api/v1/access-control/status: %s", exc)
+
+        return jsonify(
+            {
+                "ok": True,
+                "barrier": barrier_snap,
+                "access_control": global_snap,
+                "registered_vehicles": vehicles_list,
+                "recent_transactions": tx_list,
+            }
+        )
 
     # =========================================================================
     # ENDPOINTS DE ENROLAMIENTO QR Y GESTIÓN DE DISPOSITIVOS (MOB-QR-01)
@@ -2870,18 +3078,11 @@ def create_ingest_app(
         try:
             req_dto, cred_payload = pairing_repo.get_poll_status_and_credential(token_poll_hash=poll_hash)
             cred_id = None
-            if req_dto.id_solicitud:
+            if req_dto.id_solicitud and hasattr(pairing_repo, "get_credential_id_for_request"):
                 try:
-                    c_conn = pairing_repo._get_connection()
-                    with c_conn:
-                        with c_conn.cursor() as c_cur:
-                            c_cur.execute("SELECT id_credencial FROM camara_credencial WHERE id_solicitud = %s;", (str(req_dto.id_solicitud),))
-                            c_row = c_cur.fetchone()
-                            if c_row:
-                                cred_id = str(c_row[0])
-                    c_conn.close()
+                    cred_id = pairing_repo.get_credential_id_for_request(req_dto.id_solicitud)
                 except Exception:
-                    pass
+                    cred_id = None
 
             norm_status = "ISSUED" if (req_dto.estado.value == "APROBADA" and cred_payload) else ("CONFIRMED" if req_dto.estado.value == "CONSUMIDA" else req_dto.estado.value)
             return jsonify({
@@ -3973,13 +4174,12 @@ class CRLRequestHandler(http.server.BaseHTTPRequestHandler):
         logger.debug("CRL-HTTP: " + format, *args)
 
 
-class CRLHttpServer(http.server.ThreadingHTTPServer):
+class CRLHttpServer(ExclusiveBindMixin, http.server.ThreadingHTTPServer):
     """
     Servidor HTTP dedicado para distribución de CRL y Root CA sobre red local (RFC 5280).
     Se ejecuta como hilo demonio desacoplado de Werkzeug para evitar interdependencias circulares TLS.
     """
     daemon_threads = True
-    allow_reuse_address = True
 
     def __init__(self, server_address: Tuple[str, int], certs_dir: Union[str, Path]):
         self.certs_dir = Path(certs_dir).resolve()
@@ -4354,7 +4554,7 @@ def regenerate_vigia_tls_certificate(
 
 
 
-class NonBlockingTLSThreadedServer(ThreadedWSGIServer):
+class NonBlockingTLSThreadedServer(ExclusiveBindMixin, ThreadedWSGIServer):
     """
     Servidor WSGI multihilo con negociación TLS delegada a los hilos de trabajo (VIGIA-NET-03).
 
@@ -4520,10 +4720,21 @@ if __name__ == "__main__":
 
     raw_tls = os.environ.get("VIGIA_ENABLE_TLS", "0").strip().lower()
     enable_tls = raw_tls in {"1", "true", "yes", "on"}
+    target_port = int(os.environ.get("VIGIA_DEV_PORT", "8443" if enable_tls else "5000"))
+
+    # Protección de instancia única por puerto (VISION-06A — Bloque A1)
+    instance_guard = SingleInstanceGuard(name="vigia_ingest_api", port=target_port)
+    try:
+        instance_guard.acquire()
+        atexit.register(instance_guard.release)
+    except DuplicateInstanceError as dup_err:
+        sys.stderr.write(f"ERROR DE INSTANCIA DUPLICADA VIGÍA: {dup_err}\n")
+        sys.exit(2)
 
     try:
         dev_app = create_ingest_app(initialize_vision_engine=enable_engine)
     except (TopologyValidationError, DatabaseConnectionError, ModelLoadError, RuntimeError) as init_err:
+        instance_guard.release()
         sys.stderr.write(
             f"ERROR CRÍTICO DE INICIALIZACIÓN DEL MOTOR DE VISIÓN VIGÍA: {init_err}\n"
         )

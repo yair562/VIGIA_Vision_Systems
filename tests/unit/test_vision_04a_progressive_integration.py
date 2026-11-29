@@ -267,7 +267,8 @@ class TestVision04AProgressiveIntegration(unittest.TestCase):
                 self.assertEqual(env_stale.vision_result.status, VisionStatus.CAMERA_ERROR)
 
                 op = coord.get_operational_metrics()
-                self.assertFalse(op["temporal_fsm_integrated"])
+                # VISION-06A: CameraTemporalStateTracker ahora está integrado por defecto
+                self.assertTrue(op["temporal_fsm_integrated"])
                 self.assertEqual(op["cameras"]["CAM-ENTRADA"]["dropped_frames"], 1)
                 self.assertEqual(op["cameras"]["CAM-ENTRADA"]["drop_reasons"]["GPU_BACKPRESSURE_TIMEOUT"], 1)
                 self.assertEqual(op["cameras"]["CAM-ENTRADA"]["last_drop_policy"], "DROP_ON_GPU_BACKPRESSURE")
@@ -437,7 +438,8 @@ class TestVision04AProgressiveIntegration(unittest.TestCase):
                 self.assertTrue(payload["ok"])
                 vm = payload["vision_metrics"]
                 self.assertIsNotNone(vm)
-                self.assertFalse(vm["temporal_fsm_integrated"])
+                # VISION-06A: CameraTemporalStateTracker integrado por defecto en VisionEngineCoordinator
+                self.assertTrue(vm["temporal_fsm_integrated"])
                 self.assertEqual(vm["detector"]["effective_model"], "yolo26x.pt")
                 self.assertTrue(vm["detector"]["end2end"])
                 self.assertTrue(vm["detector"]["effective_fp16"])

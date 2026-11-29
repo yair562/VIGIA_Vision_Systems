@@ -104,6 +104,11 @@ class VehicleColorResult:
     vehicle_class: Optional[str] = None
     detection_confidence: Optional[float] = None
     processing_time_ms: float = 0.0
+    color_hex: Optional[str] = None
+    dominant_rgb_exact: Optional[Tuple[int, int, int]] = None
+    extraction_method: Optional[str] = None
+    regions_sampled: int = 0
+    regions_consistent: int = 0
 
     def __post_init__(self) -> None:
         if not (0.0 <= float(self.confidence) <= 1.0):
@@ -113,6 +118,9 @@ class VehicleColorResult:
         object.__setattr__(self, "processing_time_ms", round(float(self.processing_time_ms), 3))
         if isinstance(self.predominant_color, str) and not isinstance(self.predominant_color, VehicleColor):
             object.__setattr__(self, "predominant_color", VehicleColor(self.predominant_color))
+        if self.color_hex is not None:
+            norm_hex = str(self.color_hex).strip().upper()
+            object.__setattr__(self, "color_hex", norm_hex if norm_hex else None)
 
     @property
     def color(self) -> VehicleColor:
@@ -138,7 +146,14 @@ class VehicleColorResult:
 
     @property
     def dominant_rgb(self) -> Optional[Tuple[int, int, int]]:
-        """Color RGB representativo estimado a partir de dominant_hsv."""
+        """Color RGB representativo exacto (preferentemente desde CIELAB sin bug circular Hue)."""
+        if self.dominant_rgb_exact is not None:
+            return self.dominant_rgb_exact
+        if self.dominant_lab is not None:
+            from VIGIA_Vision.detection.multipatch_color import lab_to_rgb_hex
+
+            rgb, _ = lab_to_rgb_hex(self.dominant_lab)
+            return rgb
         if self.dominant_hsv is not None:
             h, s, v = self.dominant_hsv
             hsv_pix = np.uint8([[[int(round(h)), int(round(s)), int(round(v))]]])
@@ -207,6 +222,7 @@ class VehicleColorConfig:
     min_margin_over_runner_up: float = 0.10
     apply_illuminant_normalization: bool = True
     max_working_dim: int = 160
+    engine_mode: str = "multipatch_cielab"
 
     def __post_init__(self) -> None:
         if not (0.0 <= self.min_detection_confidence <= 1.0):
@@ -219,6 +235,10 @@ class VehicleColorConfig:
             raise ValueError("min_confidence_threshold debe estar en [0.0, 1.0].")
         if not (0.0 <= self.min_margin_over_runner_up <= 1.0):
             raise ValueError("min_margin_over_runner_up debe estar en [0.0, 1.0].")
+        norm_mode = (self.engine_mode or "multipatch_cielab").strip().lower()
+        if norm_mode not in ("multipatch_cielab", "legacy"):
+            raise ValueError(f"engine_mode inválido: {self.engine_mode!r}")
+        object.__setattr__(self, "engine_mode", norm_mode)
 
 
 def _parse_bool_setting(raw: Optional[str], default: bool) -> bool:
@@ -269,6 +289,7 @@ def load_color_config_from_env() -> VehicleColorConfig:
             get_setting("VIGIA_COLOR_NORMALIZE_ILLUMINANT"), True
         ),
         max_working_dim=_parse_int_setting(get_setting("VIGIA_COLOR_MAX_WORKING_DIM"), 160),
+        engine_mode=(get_setting("VIGIA_COLOR_ENGINE_MODE") or "multipatch_cielab").strip().lower(),
     )
 
 
@@ -628,6 +649,22 @@ class VehicleColorClassifier:
                 limitations=("BBOX_TOO_SMALL",),
                 vehicle_class=vehicle_class,
                 detection_confidence=detection_confidence,
+                t0=t0,
+            )
+
+        # Despacho al motor multi-región CIELAB/CIEDE2000/HEX (VISION-06A — por defecto)
+        if cfg.engine_mode != "legacy":
+            from VIGIA_Vision.detection.multipatch_color import extract_multipatch_vehicle_color
+
+            return extract_multipatch_vehicle_color(
+                frame,
+                bbox,
+                config=cfg,
+                normalizer=self._normalizer,
+                vehicle_class=vehicle_class,
+                detection_confidence=detection_confidence,
+                perspective=str(kwargs.get("perspective") or "FRONTAL"),
+                plate_bbox=kwargs.get("plate_bbox"),
                 t0=t0,
             )
 
@@ -999,6 +1036,10 @@ class VehicleColorClassifier:
             limitations=tuple(dict.fromkeys(limitations)),
         )
 
+        from VIGIA_Vision.detection.multipatch_color import lab_to_rgb_hex
+
+        legacy_rgb, legacy_hex = lab_to_rgb_hex(dom_lab)
+
         return VehicleColorResult(
             predominant_color=final_color,
             confidence=confidence,
@@ -1012,4 +1053,9 @@ class VehicleColorClassifier:
             vehicle_class=vehicle_class,
             detection_confidence=detection_confidence,
             processing_time_ms=(time.perf_counter() - t0) * 1000.0,
+            color_hex=legacy_hex if final_color != VehicleColor.UNKNOWN else None,
+            dominant_rgb_exact=legacy_rgb,
+            extraction_method="legacy_hsv_cielab",
+            regions_sampled=1,
+            regions_consistent=1 if final_color != VehicleColor.UNKNOWN else 0,
         )

@@ -152,6 +152,10 @@
       <span class="result-val" id="res-conf">—</span>
     </div>
     <div class="result-row">
+      <span class="result-label">Color Vehicular</span>
+      <span class="result-val" id="res-color">—</span>
+    </div>
+    <div class="result-row">
       <span class="result-label">Ocupación en ROI</span>
       <span class="result-val" id="res-roi">—</span>
     </div>
@@ -235,16 +239,63 @@
       const claimTokenParam = urlParams.get('claim');
       const camParam = urlParams.get('cam');
 
+      function ensureCameraOption(code, label) {
+        if (!code) return;
+        const norm = String(code).trim().toUpperCase();
+        const exists = Array.from(camCodeSelect.options).some((o) => o.value === norm);
+        if (!exists) {
+          const opt = document.createElement('option');
+          opt.value = norm;
+          opt.textContent = label || norm;
+          camCodeSelect.appendChild(opt);
+        }
+      }
+
+      async function loadDynamicCameras() {
+        try {
+          const resp = await fetch('/api/v1/cameras', { method: 'GET', cache: 'no-store' });
+          if (!resp.ok) return;
+          const payload = await resp.json();
+          const cameras = Array.isArray(payload && payload.cameras) ? payload.cameras : [];
+          if (!cameras.length) return;
+          const prevVal = camCodeSelect.value;
+          camCodeSelect.innerHTML = '';
+          cameras.forEach((cam) => {
+            if (!cam || !cam.codigo) return;
+            const code = String(cam.codigo).trim().toUpperCase();
+            const persp = cam.perspectiva ? ' · ' + cam.perspectiva : '';
+            const label = cam.nombre ? code + ' (' + cam.nombre + persp + ')' : code;
+            ensureCameraOption(code, label);
+          });
+          if (activeCamCode) {
+            ensureCameraOption(activeCamCode, activeCamCode);
+            camCodeSelect.value = activeCamCode;
+          } else if (camParam) {
+            const normParam = camParam.trim().toUpperCase();
+            ensureCameraOption(normParam, normParam);
+            camCodeSelect.value = normParam;
+          } else if (prevVal) {
+            ensureCameraOption(prevVal, prevVal);
+            camCodeSelect.value = prevVal;
+          }
+        } catch (_err) {
+          // Conserva opciones estáticas de respaldo si el catálogo aún no está disponible
+        }
+      }
+
       if (claimTokenParam) {
         claimFlowBox.style.display = 'block';
         if (camParam) {
-          qrTargetCamEl.textContent = camParam.toUpperCase();
-          camCodeSelect.value = camParam.toUpperCase();
+          const normCamParam = camParam.trim().toUpperCase();
+          qrTargetCamEl.textContent = normCamParam;
+          ensureCameraOption(normCamParam, normCamParam);
+          camCodeSelect.value = normCamParam;
         }
         showAlert('Token de QR detectado. Ingresa un nombre para tu teléfono y confirma.', 'warn');
       }
 
       updateAuthUI();
+      loadDynamicCameras();
 
       btnClaim.addEventListener('click', async () => {
         clearAlert();
@@ -370,8 +421,8 @@
           const constraints = {
             video: {
               facingMode: { ideal: facing },
-              width: { ideal: 1280 },
-              height: { ideal: 720 }
+              width: { ideal: 1920 },
+              height: { ideal: 1080 }
             },
             audio: false
           };
@@ -555,6 +606,11 @@
           document.getElementById('res-conf').textContent = data.confianza !== null && data.confianza !== undefined
             ? (data.confianza * 100).toFixed(1) + '%'
             : '—';
+          const colorPred = typeof data.vehicle_color_pred === 'string' ? data.vehicle_color_pred.trim().toUpperCase() : '';
+          const colorConfText = colorPred && colorPred !== 'UNKNOWN' && typeof data.vehicle_color_confidence === 'number'
+            ? ' (' + (data.vehicle_color_confidence * 100).toFixed(1) + '%)'
+            : '';
+          document.getElementById('res-color').textContent = isVehicle && colorPred ? (colorPred + colorConfText) : '—';
           document.getElementById('res-roi').textContent = data.in_roi_now ?? 0;
           document.getElementById('res-seq').textContent = '#' + (data.frame_sequence ?? '—');
           document.getElementById('res-latency').textContent = latency + ' ms';

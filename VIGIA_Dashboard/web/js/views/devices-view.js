@@ -81,15 +81,47 @@ function createQrEnrollmentPanel({ deviceService, onEnrolled, onClose }) {
   const camSelect = document.createElement('select');
   camSelect.id = 'qr-cam-code';
   camSelect.className = 'admin-form-select';
-  [
+  const defaultCameraOptions = [
     { value: 'CAM-ENTRADA', label: 'CAM-ENTRADA — Acceso Principal Norte (Área Entrada)' },
     { value: 'CAM-SALIDA', label: 'CAM-SALIDA — Control de Salida Sur (Área Salida)' }
-  ].forEach((opt) => {
-    const o = document.createElement('option');
-    o.value = opt.value;
-    o.textContent = opt.label;
-    camSelect.appendChild(o);
-  });
+  ];
+  const populateCameraSelect = (options) => {
+    const prev = camSelect.value;
+    camSelect.innerHTML = '';
+    options.forEach((opt) => {
+      const o = document.createElement('option');
+      o.value = opt.value;
+      o.textContent = opt.label;
+      camSelect.appendChild(o);
+    });
+    if (prev && options.some((opt) => opt.value === prev)) {
+      camSelect.value = prev;
+    }
+  };
+  populateCameraSelect(defaultCameraOptions);
+  if (deviceService && typeof deviceService.listCameras === 'function') {
+    Promise.resolve()
+      .then(() => deviceService.listCameras())
+      .then((res) => {
+        const cams = Array.isArray(res?.cameras) ? res.cameras : (Array.isArray(res) ? res : []);
+        const activeCams = cams.filter((c) => c && c.codigo && c.activa !== false);
+        if (activeCams.length > 0) {
+          populateCameraSelect(
+            activeCams.map((c) => {
+              const code = String(c.codigo).trim().toUpperCase();
+              const persp = c.perspectiva ? ` · ${c.perspectiva}` : '';
+              return {
+                value: code,
+                label: c.nombre ? `${code} — ${c.nombre}${persp}` : `${code}${persp}`
+              };
+            })
+          );
+        }
+      })
+      .catch(() => {
+        // Mantiene las opciones base si la consulta de cámaras no está disponible
+      });
+  }
   camGroup.appendChild(camLabel);
   camGroup.appendChild(camSelect);
 
@@ -386,15 +418,47 @@ function createUsbEnrollmentPanel({ deviceService, onEnrolled, onClose }) {
   const camSelect = document.createElement('select');
   camSelect.id = 'usb-cam-code';
   camSelect.className = 'admin-form-select';
-  [
+  const defaultCameraOptions = [
     { value: 'CAM-ENTRADA', label: 'CAM-ENTRADA — Acceso Principal Norte (Área Entrada)' },
     { value: 'CAM-SALIDA', label: 'CAM-SALIDA — Control de Salida Sur (Área Salida)' }
-  ].forEach((opt) => {
-    const o = document.createElement('option');
-    o.value = opt.value;
-    o.textContent = opt.label;
-    camSelect.appendChild(o);
-  });
+  ];
+  const populateCameraSelect = (options) => {
+    const prev = camSelect.value;
+    camSelect.innerHTML = '';
+    options.forEach((opt) => {
+      const o = document.createElement('option');
+      o.value = opt.value;
+      o.textContent = opt.label;
+      camSelect.appendChild(o);
+    });
+    if (prev && options.some((opt) => opt.value === prev)) {
+      camSelect.value = prev;
+    }
+  };
+  populateCameraSelect(defaultCameraOptions);
+  if (deviceService && typeof deviceService.listCameras === 'function') {
+    Promise.resolve()
+      .then(() => deviceService.listCameras())
+      .then((res) => {
+        const cams = Array.isArray(res?.cameras) ? res.cameras : (Array.isArray(res) ? res : []);
+        const activeCams = cams.filter((c) => c && c.codigo && c.activa !== false);
+        if (activeCams.length > 0) {
+          populateCameraSelect(
+            activeCams.map((c) => {
+              const code = String(c.codigo).trim().toUpperCase();
+              const persp = c.perspectiva ? ` · ${c.perspectiva}` : '';
+              return {
+                value: code,
+                label: c.nombre ? `${code} — ${c.nombre}${persp}` : `${code}${persp}`
+              };
+            })
+          );
+        }
+      })
+      .catch(() => {
+        // Mantiene las opciones base si la consulta de cámaras no está disponible
+      });
+  }
   camGroup.appendChild(camLabel);
   camGroup.appendChild(camSelect);
 

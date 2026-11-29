@@ -75,11 +75,21 @@ from VIGIA_Vision.detection.roi_and_preprocess import (
     project_normalized_roi,
     validate_bgr_frame,
 )
+from VIGIA_Vision.plate_recognition.plate_consensus import (
+    PlateConsensusConfig,
+    PlateConsensusTracker,
+    PlateObservationStage,
+)
 from VIGIA_Vision.runtime.evidence_storage import (
     EvidenceSaveResult,
     IEvidenceStorageService,
     LocalDiskEvidenceStorage,
     render_annotated_frame,
+)
+from VIGIA_Vision.runtime.temporal_state import (
+    CameraTemporalStateTracker,
+    TemporalDetectionStatus,
+    TemporalStateConfig,
 )
 
 logger = logging.getLogger(__name__)
@@ -181,6 +191,12 @@ class VisionEngineCoordinator:
         new_event_predicate: Optional[Callable[[str, Sequence[RawVehicleDetection]], bool]] = None,
         max_inference_wait_ms: Optional[float] = None,
         color_classifier: Optional[IVehicleColorClassifier] = None,
+        plate_recognizer: Optional[Any] = None,
+        ocr_skip_predicate: Optional[Callable[[str, bool], bool]] = None,
+        enable_temporal_fsm: bool = True,
+        temporal_tracker: Optional[CameraTemporalStateTracker] = None,
+        enable_plate_consensus: bool = True,
+        plate_consensus_tracker: Optional[PlateConsensusTracker] = None,
     ) -> None:
         if not isinstance(topology_validator, TopologyValidator):
             raise TypeError("topology_validator debe ser una instancia de TopologyValidator.")
@@ -193,6 +209,8 @@ class VisionEngineCoordinator:
             if color_classifier is not None
             else VehicleColorClassifier(load_color_config_from_env())
         )
+        self._plate_recognizer: Optional[Any] = plate_recognizer
+        self._ocr_skip_predicate: Optional[Callable[[str, bool], bool]] = ocr_skip_predicate
         self._detection_repository = detection_repository
         self._evidence_storage: IEvidenceStorageService = evidence_storage or LocalDiskEvidenceStorage(
             base_directory=self._settings.evidence_directory,
@@ -208,12 +226,33 @@ class VisionEngineCoordinator:
         self._initialized: bool = False
         self._max_inference_wait_ms: Optional[float] = max_inference_wait_ms
         self._detector_supports_context: bool = self._check_detector_context_support(self._detector)
+        self._detector_supports_empty_stride: bool = self._check_detector_empty_stride_support(self._detector)
+        self._temporal_tracker: Optional[CameraTemporalStateTracker] = (
+            temporal_tracker
+            if temporal_tracker is not None
+            else (
+                CameraTemporalStateTracker(TemporalStateConfig.from_engine_settings(self._settings))
+                if enable_temporal_fsm
+                else None
+            )
+        )
+        self._plate_consensus: Optional[PlateConsensusTracker] = (
+            plate_consensus_tracker
+            if plate_consensus_tracker is not None
+            else (PlateConsensusTracker() if enable_plate_consensus else None)
+        )
+        self._runtime_state_lock = threading.RLock()
+        self._camera_track_ids: Dict[str, str] = {}
+        self._camera_track_seq: Dict[str, int] = {}
+        self._camera_color_cache: Dict[str, Dict[str, Any]] = {}
+        self._camera_persisted_plates: Dict[str, set] = {}
         self._cam_metrics_lock = threading.Lock()
         self._camera_metrics: Dict[str, Dict[str, Any]] = {}
         self._color_metrics_lock = threading.Lock()
         self._color_classified_total: int = 0
         self._color_unknown_total: int = 0
         self._color_error_total: int = 0
+        self._color_cache_hits: int = 0
         self._color_latency_ms_window: Deque[float] = deque(maxlen=120)
 
     @staticmethod
@@ -223,6 +262,40 @@ class VisionEngineCoordinator:
             return "camera_code" in sig.parameters and "max_wait_ms" in sig.parameters
         except (TypeError, ValueError):
             return False
+
+    @staticmethod
+    def _check_detector_empty_stride_support(detector: IVehicleDetector) -> bool:
+        try:
+            sig = inspect.signature(detector.detect)
+            return "empty_aux_stride" in sig.parameters
+        except (TypeError, ValueError):
+            return False
+
+    def reset_camera_state(self, codigo_camara: str, reason: str = "MANUAL_RESET") -> None:
+        """Limpia el estado temporal, consenso OCR y caché cromática de una cámara."""
+        code = codigo_camara.strip().upper()
+        if self._temporal_tracker is not None:
+            try:
+                self._temporal_tracker.reset_camera(code, reason=reason)
+            except Exception:
+                pass
+        if self._plate_consensus is not None:
+            try:
+                self._plate_consensus.reset_camera(code)
+            except Exception:
+                pass
+        with self._runtime_state_lock:
+            self._camera_track_ids.pop(code, None)
+            self._camera_color_cache.pop(code, None)
+            self._camera_persisted_plates.pop(code, None)
+
+    @property
+    def temporal_tracker(self) -> Optional[CameraTemporalStateTracker]:
+        return self._temporal_tracker
+
+    @property
+    def plate_consensus(self) -> Optional[PlateConsensusTracker]:
+        return self._plate_consensus
 
     @property
     def settings(self) -> VisionEngineSettings:
@@ -245,6 +318,16 @@ class VisionEngineCoordinator:
         if not isinstance(consumer, IObservationConsumer):
             raise TypeError("consumer debe implementar IObservationConsumer.")
         self._consumers.append(consumer)
+
+    def set_plate_recognizer(
+        self,
+        plate_recognizer: Optional[Any],
+        ocr_skip_predicate: Optional[Callable[[str, bool], bool]] = None,
+    ) -> None:
+        """Configura o actualiza el reconocedor de matrículas y predicado de omisión OCR."""
+        self._plate_recognizer = plate_recognizer
+        if ocr_skip_predicate is not None:
+            self._ocr_skip_predicate = ocr_skip_predicate
 
     def initialize(self, open_sources: bool = True) -> OperationalTopologyDTO:
         """
@@ -287,16 +370,33 @@ class VisionEngineCoordinator:
         self._initialized = False
         try:
             if self._registry is not None:
+                for code in list(self._registry.registered_camera_codes):
+                    self.reset_camera_state(code, reason="COORDINATOR_SHUTDOWN")
                 self._registry.release_all()
         except Exception as exc:
             logger.warning("Error al liberar fuentes durante shutdown: %s", exc)
         finally:
+            if self._temporal_tracker is not None:
+                try:
+                    self._temporal_tracker.reset_all(reason="COORDINATOR_SHUTDOWN")
+                except Exception:
+                    pass
+            with self._runtime_state_lock:
+                self._camera_track_ids.clear()
+                self._camera_color_cache.clear()
+                self._camera_persisted_plates.clear()
             unload_fn = getattr(self._detector, "unload", None)
             if callable(unload_fn):
                 try:
                     unload_fn()
                 except Exception as exc:
                     logger.warning("Error al liberar detector durante shutdown: %s", exc)
+            ocr_shutdown_fn = getattr(self._plate_recognizer, "shutdown", None)
+            if callable(ocr_shutdown_fn):
+                try:
+                    ocr_shutdown_fn()
+                except Exception as exc:
+                    logger.warning("Error al cerrar reconocedor OCR durante shutdown: %s", exc)
 
     def _get_cam_metric_bucket(self, codigo_camara: str) -> Dict[str, Any]:
         bucket = self._camera_metrics.get(codigo_camara)
@@ -412,15 +512,26 @@ class VisionEngineCoordinator:
             c_total = self._color_classified_total
             c_unk = self._color_unknown_total
             c_err = self._color_error_total
+            c_hits = self._color_cache_hits
             c_lat = list(self._color_latency_ms_window)
 
         cfg_obj = getattr(self._color_classifier, "config", None)
         color_enabled = bool(getattr(cfg_obj, "enabled", True))
         mean_lat_ms = round(sum(c_lat) / len(c_lat), 3) if c_lat else 0.0
 
+        temporal_states: Dict[str, Any] = {}
+        if self._temporal_tracker is not None and self._registry is not None:
+            for code in self._registry.registered_camera_codes:
+                try:
+                    snap = self._temporal_tracker.get_snapshot(code)
+                    temporal_states[code] = snap.to_dict()
+                except Exception:
+                    pass
+
         return {
             "engine_initialized": self._initialized,
-            "temporal_fsm_integrated": False,
+            "temporal_fsm_integrated": self._temporal_tracker is not None,
+            "temporal_states": temporal_states,
             "detector": detector_status,
             "color_classifier": {
                 "enabled": color_enabled,
@@ -428,6 +539,7 @@ class VisionEngineCoordinator:
                 "classified_total": c_total,
                 "unknown_total": c_unk,
                 "error_total": c_err,
+                "cache_hits": c_hits,
                 "mean_latency_ms": mean_lat_ms,
             },
             "cameras": cameras_snapshot,
@@ -486,7 +598,7 @@ class VisionEngineCoordinator:
 
         self._record_camera_ingest(slot.camera.codigo)
 
-        # 2. Fallo de captura o fotograma vencido (TTL) -> CAMERA_ERROR
+        # 2. Fallo de captura o fotograma vencido (TTL) -> CAMERA_ERROR (limpia estado temporal)
         if not read_res.ok or read_res.frame is None:
             err_lower = (read_res.error_reason or "").lower()
             is_stale = bool(
@@ -495,6 +607,7 @@ class VisionEngineCoordinator:
                 or "ttl" in err_lower
             )
             drop_reason = "STALE_FRAME_TTL" if is_stale else "CAPTURE_ERROR"
+            self.reset_camera_state(slot.camera.codigo, reason=drop_reason)
             self._record_camera_drop(
                 slot.camera.codigo,
                 reason=drop_reason,
@@ -523,12 +636,17 @@ class VisionEngineCoordinator:
             return envelope
 
         frame = read_res.frame
+        profile = slot.effective_profile
+        perspective = profile.perspective.value
+        lane_id = profile.lane_id
+        cam_code_norm = slot.camera.codigo.strip().upper()
 
         # 3. Validación de matriz BGR y proyección geométrica del ROI
         try:
             frame_w, frame_h = validate_bgr_frame(frame)
             pixel_roi = project_normalized_roi(slot.area, frame_w, frame_h)
         except (FrameValidationError, ValueError) as exc:
+            self.reset_camera_state(slot.camera.codigo, reason="INVALID_FRAME_OR_ROI")
             self._record_camera_drop(
                 slot.camera.codigo,
                 reason="INVALID_FRAME_OR_ROI",
@@ -554,14 +672,16 @@ class VisionEngineCoordinator:
         # 4. Ejecución aislada del detector de vehículos
         try:
             if self._detector_supports_context:
-                raw_candidates = tuple(
-                    self._detector.detect(
-                        frame,
-                        camera_code=slot.camera.codigo,
-                        max_wait_ms=self._max_inference_wait_ms,
-                    )
-                    or ()
-                )
+                det_kwargs: Dict[str, Any] = {
+                    "camera_code": slot.camera.codigo,
+                    "max_wait_ms": self._max_inference_wait_ms,
+                }
+                if self._detector_supports_empty_stride and getattr(profile, "frontal_aux_empty_stride", None):
+                    # Solo sobreescribir el stride del detector si fue configurado explícitamente >1 en el perfil
+                    # o respetar el valor del detector (que ya carga stride=5 en producción vía env_loader)
+                    if profile.frontal_aux_empty_stride != 5:
+                        det_kwargs["empty_aux_stride"] = profile.frontal_aux_empty_stride
+                raw_candidates = tuple(self._detector.detect(frame, **det_kwargs) or ())
             else:
                 raw_candidates = tuple(self._detector.detect(frame) or ())
         except Exception as exc:
@@ -621,22 +741,63 @@ class VisionEngineCoordinator:
             inference_model=det_inf_model,
         )
 
-        # 5. Filtrado por umbral de confianza y pertenencia del centroide al ROI (RF-03)
+        # 5. Filtrado por perfil de cámara, umbral de confianza y centroide en ROI (RF-03 + A3)
         detections_in_roi, excluded_outside_roi = filter_detections_by_roi(
             detections=raw_candidates,
             pixel_roi=pixel_roi,
             min_confidence=self._settings.vehicle_confidence_threshold,
+            profile=profile,
+            type_mapper=map_raw_label_to_domain_vehicle_type,
         )
+
+        # 5b. Actualización de máquina de estados temporal por cámara (A6)
+        temporal_snapshot: Optional[Any] = None
+        if self._temporal_tracker is not None:
+            first_type = (
+                map_raw_label_to_domain_vehicle_type(detections_in_roi[0].raw_label)
+                if detections_in_roi
+                else None
+            )
+            first_conf = detections_in_roi[0].confidence if detections_in_roi else None
+            try:
+                temporal_snapshot = self._temporal_tracker.update(
+                    slot.camera.codigo,
+                    roi_vehicle_detected=bool(detections_in_roi),
+                    raw_vehicle_detected=bool(raw_candidates),
+                    frame_sequence=read_res.frame_sequence,
+                    vehicle_type=first_type,
+                    vehicle_confidence=first_conf,
+                    wall_timestamp=read_res.captured_at.timestamp(),
+                )
+            except Exception as fsm_exc:
+                logger.debug("Actualización no fatal de FSM temporal en '%s': %s", slot.camera.codigo, fsm_exc)
 
         metrics = ObservationMetrics(
             in_roi_now=len(detections_in_roi),
             total_detected_in_frame=len(raw_candidates),
             excluded_outside_roi=excluded_outside_roi,
-            unique_vehicles_total=None,  # Reservado para Etapa 3 (tracking)
+            unique_vehicles_total=None,
         )
 
         # 6. Ausencia de vehículos dentro del ROI -> NO_VEHICLE_DETECTED (no se persiste)
         if not detections_in_roi:
+            # Limpiar track/consenso/caché cuando la FSM confirma salida o reposo
+            if temporal_snapshot is None or temporal_snapshot.detection_status in (
+                TemporalDetectionStatus.NO_VEHICLE_DETECTED,
+                TemporalDetectionStatus.VEHICLE_LOST,
+            ):
+                if self._plate_consensus is not None:
+                    self._plate_consensus.reset_camera(cam_code_norm)
+                with self._runtime_state_lock:
+                    self._camera_track_ids.pop(cam_code_norm, None)
+                    self._camera_color_cache.pop(cam_code_norm, None)
+                    self._camera_persisted_plates.pop(cam_code_norm, None)
+
+            if self._ocr_skip_predicate is not None:
+                try:
+                    self._ocr_skip_predicate(slot.camera.codigo, False)
+                except Exception:
+                    pass
             vision_res = VisionResult(
                 status=VisionStatus.NO_VEHICLE_DETECTED,
                 timestamp=read_res.captured_at,
@@ -655,39 +816,170 @@ class VisionEngineCoordinator:
                 detections_in_roi=(),
                 metrics=metrics,
                 frame_sequence=read_res.frame_sequence,
+                temporal_snapshot=temporal_snapshot,
+                ocr_stage=PlateObservationStage.NO_PLATE.value,
+                track_id=None,
             )
             self._notify_consumers(envelope)
             return envelope
 
-        # 7. Clasificación modular de color para TODOS los vehículos en ROI (VISION-07B.1).
-        # Cada detección recibe su propio resultado cromático independiente sin contaminación cruzada.
+        # Asignar o mantener track_id para la ventana de presencia activa
+        with self._runtime_state_lock:
+            active_track_id = self._camera_track_ids.get(cam_code_norm)
+            if active_track_id is None:
+                next_seq = self._camera_track_seq.get(cam_code_norm, 0) + 1
+                self._camera_track_seq[cam_code_norm] = next_seq
+                active_track_id = f"{cam_code_norm}-T{next_seq:05d}"
+                self._camera_track_ids[cam_code_norm] = active_track_id
+
+        # 7. Clasificación modular de color condicional con caché por track (A5 + A6)
         enriched_detections = []
         all_color_results = []
-        for det in detections_in_roi:
-            det_vehicle_type = map_raw_label_to_domain_vehicle_type(det.raw_label)
-            det_color_res = self._classify_vehicle_color(
-                frame=frame,
-                detection=det,
-                domain_vehicle_type=det_vehicle_type,
-                codigo_camara=slot.camera.codigo,
-            )
-            all_color_results.append(det_color_res)
-            enriched_detections.append(
-                RawVehicleDetection(
-                    bbox=det.bbox,
-                    confidence=det.confidence,
-                    raw_label=det.raw_label,
-                    detection_id=det.detection_id,
-                    track_id=det.track_id,
-                    vehicle_id=det.vehicle_id,
-                    color_result=det_color_res,
+        use_cached_colors = False
+        cached_color_list: List[Any] = []
+
+        if profile.color_enabled and profile.color_on_stable_only and persist_as_new_event is not True:
+            with self._runtime_state_lock:
+                c_entry = self._camera_color_cache.get(cam_code_norm)
+                if (
+                    c_entry is not None
+                    and c_entry.get("track_id") == active_track_id
+                    and c_entry.get("det_count") == len(detections_in_roi)
+                    and int(c_entry.get("age_frames", 0)) < 10
+                    and c_entry.get("all_reliable", False)
+                ):
+                    c_entry["age_frames"] = int(c_entry.get("age_frames", 0)) + 1
+                    cached_color_list = list(c_entry["results"])
+                    use_cached_colors = True
+
+        if use_cached_colors and len(cached_color_list) == len(detections_in_roi):
+            with self._color_metrics_lock:
+                self._color_cache_hits += 1
+            all_color_results = cached_color_list
+            for det, det_color_res in zip(detections_in_roi, all_color_results):
+                enriched_detections.append(
+                    RawVehicleDetection(
+                        bbox=det.bbox,
+                        confidence=det.confidence,
+                        raw_label=det.raw_label,
+                        detection_id=det.detection_id,
+                        track_id=det.track_id or active_track_id,
+                        vehicle_id=det.vehicle_id,
+                        color_result=det_color_res,
+                    )
                 )
-            )
+        else:
+            for det in detections_in_roi:
+                det_vehicle_type = map_raw_label_to_domain_vehicle_type(det.raw_label)
+                det_color_res = self._classify_vehicle_color(
+                    frame=frame,
+                    detection=det,
+                    domain_vehicle_type=det_vehicle_type,
+                    codigo_camara=slot.camera.codigo,
+                    perspective=perspective,
+                )
+                all_color_results.append(det_color_res)
+                enriched_detections.append(
+                    RawVehicleDetection(
+                        bbox=det.bbox,
+                        confidence=det.confidence,
+                        raw_label=det.raw_label,
+                        detection_id=det.detection_id,
+                        track_id=det.track_id or active_track_id,
+                        vehicle_id=det.vehicle_id,
+                        color_result=det_color_res,
+                    )
+                )
+            with self._runtime_state_lock:
+                self._camera_color_cache[cam_code_norm] = {
+                    "track_id": active_track_id,
+                    "det_count": len(detections_in_roi),
+                    "age_frames": 0,
+                    "all_reliable": all(bool(getattr(r, "is_reliable", False)) for r in all_color_results),
+                    "results": list(all_color_results),
+                }
 
         detections_in_roi = tuple(enriched_detections)
         primary = detections_in_roi[0]
         domain_vehicle_type = map_raw_label_to_domain_vehicle_type(primary.raw_label)
         color_res = all_color_results[0]
+
+        # 7b. Reconocimiento OCR por perfil/perspectiva + consenso temporal (A4 + A6)
+        plate_res: Optional[Any] = None
+        plate_status = VisionStatus.VEHICLE_DETECTED_NO_PLATE
+        plate_located = False
+        plate_text_norm: Optional[str] = None
+        plate_conf: Optional[float] = None
+        plate_raw_text: Optional[str] = None
+        ocr_stage: str = PlateObservationStage.NO_PLATE.value
+
+        if self._plate_recognizer is not None and profile.ocr_enabled:
+            skip_ocr = False
+            if self._ocr_skip_predicate is not None:
+                try:
+                    skip_ocr = bool(self._ocr_skip_predicate(slot.camera.codigo, True))
+                except Exception:
+                    skip_ocr = False
+
+            if not skip_ocr:
+                try:
+                    plate_res = self._invoke_plate_recognizer(
+                        frame=frame,
+                        bbox=primary.bbox,
+                        perspective=perspective,
+                        vehicle_type=domain_vehicle_type,
+                        allow_two_line=profile.allow_two_line_plates,
+                        min_confidence=profile.ocr_min_confidence,
+                    )
+                    if plate_res is not None:
+                        plate_raw_text = getattr(plate_res, "raw_text", None)
+                        raw_is_readable = bool(getattr(plate_res, "is_readable", False))
+                        raw_plate_located = bool(getattr(plate_res, "plate_located", False))
+                        raw_norm = getattr(plate_res, "normalized_text", None) if raw_is_readable else None
+                        raw_conf = getattr(plate_res, "confidence", None) if raw_is_readable else None
+
+                        if self._plate_consensus is not None and raw_norm:
+                            cons_dec = self._plate_consensus.observe(
+                                cam_code_norm,
+                                normalized_text=raw_norm,
+                                raw_text=plate_raw_text,
+                                confidence=raw_conf,
+                                perspective=perspective,
+                                min_confirm_reads_override=profile.ocr_consensus_frames,
+                                allow_fast_confirm_override=profile.allow_fast_confirm,
+                                fast_confirm_confidence_override=profile.ocr_fast_confirm_confidence,
+                            )
+                            ocr_stage = cons_dec.stage.value
+                            if cons_dec.stage == PlateObservationStage.PLATE_CONFIRMED:
+                                plate_status = VisionStatus.VEHICLE_DETECTED_PLATE_READ
+                                plate_located = True
+                                plate_text_norm = cons_dec.confirmed_plate
+                                plate_conf = cons_dec.confidence
+                            else:
+                                # PLATE_CANDIDATE o PLATE_UNCERTAIN: fail-closed, no emitir PLATE_READ
+                                plate_status = VisionStatus.VEHICLE_DETECTED_PLATE_UNREADABLE
+                                plate_located = True
+                                plate_text_norm = None
+                                plate_conf = None
+                        elif raw_is_readable:
+                            ocr_stage = PlateObservationStage.PLATE_CONFIRMED.value
+                            plate_status = VisionStatus.VEHICLE_DETECTED_PLATE_READ
+                            plate_located = True
+                            plate_text_norm = raw_norm
+                            plate_conf = raw_conf
+                        elif raw_plate_located:
+                            ocr_stage = PlateObservationStage.PLATE_UNCERTAIN.value
+                            plate_status = VisionStatus.VEHICLE_DETECTED_PLATE_UNREADABLE
+                            plate_located = True
+                except Exception as ocr_exc:
+                    logger.warning(
+                        "Fallo no bloqueante en reconocimiento OCR para cámara '%s': %s",
+                        slot.camera.codigo,
+                        ocr_exc,
+                    )
+                    ocr_stage = PlateObservationStage.PLATE_UNCERTAIN.value
+                    plate_status = VisionStatus.VEHICLE_DETECTED_PLATE_UNREADABLE
+                    plate_located = False
 
         should_persist = (
             persist_as_new_event
@@ -698,6 +990,19 @@ class VisionEngineCoordinator:
                 else False
             )
         )
+        # Solo promover persistencia automática ante nueva placa CONFIRMADA cuando el llamador
+        # no solicitó explícitamente persist_as_new_event=False y no se persistió ya en este track
+        if (
+            persist_as_new_event is None
+            and plate_status == VisionStatus.VEHICLE_DETECTED_PLATE_READ
+            and plate_text_norm is not None
+            and self._detection_repository is not None
+        ):
+            with self._runtime_state_lock:
+                persisted_set = self._camera_persisted_plates.setdefault(cam_code_norm, set())
+                if plate_text_norm not in persisted_set:
+                    should_persist = True
+                    persisted_set.add(plate_text_norm)
 
         orig_rel_path: Optional[str] = None
         annot_rel_path: Optional[str] = None
@@ -719,26 +1024,34 @@ class VisionEngineCoordinator:
             orig_rel_path = evidence_save_res.primary_db_path
             annot_rel_path = evidence_save_res.annotated_rel_path
 
-        # En la Etapa 1 (sin OCR/ANPR), toda detección vehicular válida en el ROI
-        # produce VEHICLE_DETECTED_NO_PLATE.
+        color_hex_val = getattr(color_res, "color_hex", None)
         vision_res = VisionResult(
-            status=VisionStatus.VEHICLE_DETECTED_NO_PLATE,
+            status=plate_status,
             timestamp=read_res.captured_at,
             vehicle_detected=True,
             vehicle_confidence=primary.confidence,
             vehicle_type_pred=domain_vehicle_type,
-            plate_located=False,
-            plate_text=None,
-            plate_confidence=None,
+            plate_located=plate_located,
+            plate_text=plate_text_norm,
+            plate_confidence=plate_conf,
             evidence_path=orig_rel_path,
             error_message=None,
             vehicle_color_pred=color_res.predominant_color.value,
             vehicle_color_confidence=color_res.confidence,
+            vehicle_color_hex=color_hex_val,
         )
 
-        # 8. Persistencia relacional con limpieza compensatoria ante fallo SQL
+        # 8. Persistencia relacional con limpieza compensatoria ante fallo SQL (compatible V004 y V006)
         if should_persist and self._detection_repository is not None:
             ddl_safe_type = map_tipo_vehiculo_ddl_v1(domain_vehicle_type)
+            color_meta = {
+                "extraction_method": getattr(color_res, "extraction_method", None),
+                "regions_sampled": getattr(color_res, "regions_sampled", 0),
+                "regions_consistent": getattr(color_res, "regions_consistent", 0),
+                "dominant_lab": list(color_res.dominant_lab) if getattr(color_res, "dominant_lab", None) else None,
+                "dominant_rgb": list(color_res.dominant_rgb) if getattr(color_res, "dominant_rgb", None) else None,
+                "status": color_res.status.value if hasattr(color_res, "status") else None,
+            }
             dto = DetectionInsertDTO(
                 id_area_vision=slot.area.id_area_vision,
                 placa_detectada=vision_res.plate_text,
@@ -747,6 +1060,13 @@ class VisionEngineCoordinator:
                 tipo_vehiculo_pred=ddl_safe_type,
                 ruta_evidencia_foto=orig_rel_path,
                 fecha_hora=vision_res.timestamp,
+                color_vehiculo_pred=color_res.predominant_color.value,
+                color_hex=color_hex_val,
+                confianza_color=color_res.confidence,
+                color_metadata=color_meta,
+                perspectiva=perspective,
+                ocr_estado=ocr_stage,
+                track_id=active_track_id,
             )
             try:
                 id_deteccion = self._detection_repository.persist_detection(dto)
@@ -772,6 +1092,11 @@ class VisionEngineCoordinator:
             annotated_evidence_path=annot_rel_path,
             vehicle_color_result=color_res,
             vehicle_color_results=tuple(all_color_results),
+            plate_raw_text=plate_raw_text,
+            plate_recognition_result=plate_res,
+            temporal_snapshot=temporal_snapshot,
+            ocr_stage=ocr_stage,
+            track_id=active_track_id,
         )
         self._notify_consumers(envelope)
         return envelope
@@ -821,6 +1146,37 @@ class VisionEngineCoordinator:
 
         return results
 
+    def _invoke_plate_recognizer(
+        self,
+        *,
+        frame: Any,
+        bbox: Any,
+        perspective: str,
+        vehicle_type: Optional[str],
+        allow_two_line: bool,
+        min_confidence: float,
+    ) -> Any:
+        """Invoca el reconocedor OCR pasando contexto de perspectiva solo si su firma lo soporta."""
+        rec_fn = self._plate_recognizer.recognize
+        try:
+            sig = inspect.signature(rec_fn)
+            params = sig.parameters
+            accepts_kw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values())
+            extra = {
+                "perspective": perspective,
+                "vehicle_type": vehicle_type,
+                "allow_two_line": allow_two_line,
+                "min_confidence": min_confidence,
+            }
+            if accepts_kw:
+                return rec_fn(frame, bbox, **extra)
+            filtered = {k: v for k, v in extra.items() if k in params}
+            if filtered:
+                return rec_fn(frame, bbox, **filtered)
+        except (TypeError, ValueError):
+            pass
+        return rec_fn(frame, bbox)
+
     def _classify_vehicle_color(
         self,
         *,
@@ -828,6 +1184,7 @@ class VisionEngineCoordinator:
         detection: RawVehicleDetection,
         domain_vehicle_type: Optional[str],
         codigo_camara: str,
+        perspective: str = "FRONTAL",
     ) -> VehicleColorResult:
         """
         Invoca el clasificador modular de color de forma aislada y fail-safe.
@@ -836,11 +1193,20 @@ class VisionEngineCoordinator:
         """
         t0 = time.perf_counter()
         try:
-            res = self._color_classifier.classify(
+            classify_fn = self._color_classifier.classify
+            extra_kw: Dict[str, Any] = {}
+            try:
+                sig = inspect.signature(classify_fn)
+                if any(p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()) or "perspective" in sig.parameters:
+                    extra_kw["perspective"] = perspective
+            except (TypeError, ValueError):
+                pass
+            res = classify_fn(
                 frame,
                 detection.bbox,
                 vehicle_class=domain_vehicle_type or detection.raw_label,
                 detection_confidence=detection.confidence,
+                **extra_kw,
             )
             elapsed_ms = (time.perf_counter() - t0) * 1000.0
             with self._color_metrics_lock:
@@ -913,7 +1279,13 @@ class VisionEngineCoordinator:
         annotated_evidence_path: Optional[str] = None,
         vehicle_color_result: Optional[Any] = None,
         vehicle_color_results: Optional[Sequence[Any]] = None,
+        plate_raw_text: Optional[str] = None,
+        plate_recognition_result: Optional[Any] = None,
+        temporal_snapshot: Optional[Any] = None,
+        ocr_stage: Optional[str] = None,
+        track_id: Optional[str] = None,
     ) -> VisionObservationEnvelope:
+        profile = slot.effective_profile
         return VisionObservationEnvelope(
             vision_result=vision_result,
             id_camara=slot.camera.id_camara,
@@ -929,6 +1301,13 @@ class VisionEngineCoordinator:
             annotated_evidence_path=annotated_evidence_path,
             vehicle_color_result=vehicle_color_result,
             vehicle_color_results=tuple(vehicle_color_results or ()),
+            plate_raw_text=plate_raw_text,
+            plate_recognition_result=plate_recognition_result,
+            perspective=profile.perspective.value,
+            lane_id=profile.lane_id,
+            temporal_snapshot=temporal_snapshot,
+            ocr_stage=ocr_stage,
+            track_id=track_id,
         )
 
     def _notify_consumers(self, envelope: VisionObservationEnvelope) -> None:

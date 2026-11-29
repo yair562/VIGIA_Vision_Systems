@@ -1553,3 +1553,98 @@ test('31. Degradación por obsolescencia (>6s) transiciona a SIN ACTUALIZACIÓN 
   // Si se refrescó la vista completa mediante botón refresh, vuelve a cargar la cuadrícula
   assert.ok(true);
 });
+
+test('32. Visualización de color vehicular, UNKNOWN, multi-vehículo y retrocompatibilidad (VISION-04B)', async () => {
+  const mockCamerasData = {
+    ok: true,
+    total: 1,
+    cameras: [{
+      id_camara: 'cam-01',
+      codigo: 'CAM-ENTRADA',
+      nombre: 'Carril Entrada',
+      activa: true,
+      areas: []
+    }]
+  };
+
+  let currentStatusPayload = {
+    ok: true,
+    operational_state: 'TRANSMITIENDO',
+    is_transmitting: true,
+    vehicle_detected: true,
+    tipo_vehiculo: 'AUTOMOVIL',
+    confianza: 0.93,
+    in_roi: 1,
+    vehicle_color_pred: 'RED',
+    vehicle_color_confidence: 0.88,
+    vehicle_color_results: [
+      { vehicle_type_pred: 'AUTOMOVIL', color: 'RED', color_confidence: 0.88 },
+      { vehicle_type_pred: 'CAMIONETA', color: 'UNKNOWN', color_confidence: 0.0 }
+    ]
+  };
+
+  const mockFetch = async (url) => {
+    if (url.endsWith('/api/v1/cameras')) {
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: () => 'application/json' },
+        json: async () => mockCamerasData
+      };
+    }
+    if (url.includes('/status')) {
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: () => 'application/json' },
+        json: async () => currentStatusPayload
+      };
+    }
+    throw new Error(`Ruta no esperada: ${url}`);
+  };
+
+  const container = new FakeElement('div');
+  const api = createApiService({ fetchFn: mockFetch });
+
+  await renderCamerasView({
+    container,
+    apiService: api,
+    currentUser: { username: 'admin', rol: 'ADMINISTRADOR' },
+    onNavigate: () => {}
+  });
+
+  // 1. Multi-vehículo: debe distinguir confianza YOLO (93%) y color por vehículo (#1 RED 88%, #2 UNKNOWN sin %)
+  let detBadge = container.querySelector('.camera-detection-badge');
+  assert.equal(detBadge.textContent, 'DETECTADO: AUTOMOVIL (93%)');
+  let colorBadges = container.querySelectorAll('.camera-detection-color');
+  assert.equal(colorBadges.length, 2);
+  assert.equal(colorBadges[0].textContent, '#1 AUTOMOVIL: RED (88%)');
+  assert.equal(colorBadges[1].textContent, '#2 CAMIONETA: UNKNOWN');
+  assert.ok(colorBadges[1].className.includes('camera-detection-color--unknown'));
+
+  // 2. Respuesta antigua sin campos de color: debe seguir funcionando sin errores ni badges falsos
+  currentStatusPayload = {
+    ok: true,
+    operational_state: 'TRANSMITIENDO',
+    is_transmitting: true,
+    vehicle_detected: true,
+    tipo_vehiculo: 'AUTOMOVIL',
+    confianza: 0.91,
+    in_roi: 1
+  };
+  fakeDocument.hidden = true;
+  fakeDocument.dispatchEvent({ type: 'visibilitychange' });
+  fakeDocument.hidden = false;
+  fakeDocument.dispatchEvent({ type: 'visibilitychange' });
+  await new Promise((r) => setTimeout(r, 25));
+
+  detBadge = container.querySelector('.camera-detection-badge');
+  assert.equal(detBadge.textContent, 'DETECTADO: AUTOMOVIL (91%)');
+  colorBadges = container.querySelectorAll('.camera-detection-color');
+  assert.equal(colorBadges.length, 0, 'No debe inventar badges de color cuando la API no los envía');
+
+  const navBtns = container.querySelectorAll('.admin-nav-item');
+  if (navBtns.length > 0) {
+    navBtns[0].dispatchEvent({ type: 'click' });
+  }
+});

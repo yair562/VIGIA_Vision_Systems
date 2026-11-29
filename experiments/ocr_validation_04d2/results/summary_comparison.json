@@ -1,0 +1,512 @@
+{
+  "easyocr": {
+    "engine": "EasyOCR",
+    "version": "1.7.2",
+    "init_latency_ms": 10395.49,
+    "candidates": [
+      {
+        "filename": "candidate_01.jpg",
+        "role": "Original-looking plate",
+        "dimensions": "134x93x3",
+        "raw_detections_count": 1,
+        "raw_joined_text": "A42-KRM",
+        "normalized_joined_text": "A42KRM",
+        "exact_match_joined_norm": true,
+        "exact_match_joined_raw": true,
+        "levenshtein_joined_norm": 0,
+        "cer_joined_norm": 0.0,
+        "edit_ops_joined_norm": [],
+        "mean_confidence": 0.598322,
+        "primary_detection_text": "A42-KRM",
+        "primary_detection_confidence": 0.598322,
+        "exact_match_primary_norm": true,
+        "cer_primary_norm": 0.0,
+        "latency_runs_ms": [
+          472.38,
+          89.6,
+          88.93
+        ],
+        "latency_mean_ms": 216.97,
+        "latency_warm_mean_ms": 89.27,
+        "deterministic": true
+      },
+      {
+        "filename": "candidate_01_adapt.jpg",
+        "role": "Adaptive black-and-white plate",
+        "dimensions": "134x93x1",
+        "raw_detections_count": 1,
+        "raw_joined_text": "Zn-Krm;",
+        "normalized_joined_text": "ZNKRM",
+        "exact_match_joined_norm": false,
+        "exact_match_joined_raw": false,
+        "levenshtein_joined_norm": 3,
+        "cer_joined_norm": 0.5,
+        "edit_ops_joined_norm": [
+          {
+            "op": "deletion",
+            "gt_char": "A",
+            "pred_char": "",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "substitution",
+            "gt_char": "4",
+            "pred_char": "Z",
+            "gt_pos": 1,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "substitution",
+            "gt_char": "2",
+            "pred_char": "N",
+            "gt_pos": 2,
+            "is_known_ambiguous_pair": false
+          }
+        ],
+        "mean_confidence": 0.0273,
+        "primary_detection_text": "Zn-Krm;",
+        "primary_detection_confidence": 0.0273,
+        "exact_match_primary_norm": false,
+        "cer_primary_norm": 0.5,
+        "latency_runs_ms": [
+          135.72,
+          125.28,
+          123.4
+        ],
+        "latency_mean_ms": 128.13,
+        "latency_warm_mean_ms": 124.34,
+        "deterministic": true
+      },
+      {
+        "filename": "vehicle_crop_00.jpg",
+        "role": "Vehicle crop",
+        "dimensions": "495x374x3",
+        "raw_detections_count": 1,
+        "raw_joined_text": "A42-KRM",
+        "normalized_joined_text": "A42KRM",
+        "exact_match_joined_norm": true,
+        "exact_match_joined_raw": true,
+        "levenshtein_joined_norm": 0,
+        "cer_joined_norm": 0.0,
+        "edit_ops_joined_norm": [],
+        "mean_confidence": 0.526036,
+        "primary_detection_text": "A42-KRM",
+        "primary_detection_confidence": 0.526036,
+        "exact_match_primary_norm": true,
+        "cer_primary_norm": 0.0,
+        "latency_runs_ms": [
+          574.01,
+          515.9,
+          528.04
+        ],
+        "latency_mean_ms": 539.32,
+        "latency_warm_mean_ms": 521.97,
+        "deterministic": true
+      },
+      {
+        "filename": "vehicle_lower_crop.jpg",
+        "role": "Lower vehicle crop",
+        "dimensions": "495x187x3",
+        "raw_detections_count": 1,
+        "raw_joined_text": "A42-KrM",
+        "normalized_joined_text": "A42KRM",
+        "exact_match_joined_norm": true,
+        "exact_match_joined_raw": true,
+        "levenshtein_joined_norm": 0,
+        "cer_joined_norm": 0.0,
+        "edit_ops_joined_norm": [],
+        "mean_confidence": 0.383847,
+        "primary_detection_text": "A42-KrM",
+        "primary_detection_confidence": 0.383847,
+        "exact_match_primary_norm": true,
+        "cer_primary_norm": 0.0,
+        "latency_runs_ms": [
+          340.78,
+          293.6,
+          279.32
+        ],
+        "latency_mean_ms": 304.57,
+        "latency_warm_mean_ms": 286.46,
+        "deterministic": true
+      }
+    ],
+    "temporal_full_frames": {
+      "total_frames": 10,
+      "exact_match_joined_count": 10,
+      "exact_match_highest_conf_detection_count": 10,
+      "plate_conf_min": 0.462694,
+      "plate_conf_max": 0.723231,
+      "plate_conf_mean": 0.594329,
+      "spurious_background_detections_per_frame": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "latency_mean_ms": 2535.13,
+      "latency_min_ms": 2306.01,
+      "latency_max_ms": 2915.97
+    }
+  },
+  "paddleocr": {
+    "engine": "PaddleOCR",
+    "version": "3.4.1",
+    "init_latency_ms": 3809.32,
+    "candidates": [
+      {
+        "filename": "candidate_01.jpg",
+        "role": "Original-looking plate",
+        "dimensions": "134x93x3",
+        "raw_detections_count": 1,
+        "raw_joined_text": "A42-KRM",
+        "normalized_joined_text": "A42KRM",
+        "exact_match_joined_norm": true,
+        "exact_match_joined_raw": true,
+        "levenshtein_joined_norm": 0,
+        "cer_joined_norm": 0.0,
+        "edit_ops_joined_norm": [],
+        "mean_confidence": 0.996469,
+        "primary_detection_text": "A42-KRM",
+        "primary_detection_confidence": 0.996469,
+        "exact_match_primary_norm": true,
+        "cer_primary_norm": 0.0,
+        "latency_runs_ms": [
+          512.09,
+          305.76,
+          311.79
+        ],
+        "latency_mean_ms": 376.55,
+        "latency_warm_mean_ms": 308.77,
+        "deterministic": true
+      },
+      {
+        "filename": "candidate_01_adapt.jpg",
+        "role": "Adaptive black-and-white plate",
+        "dimensions": "134x93x1",
+        "raw_detections_count": 2,
+        "raw_joined_text": "6 A42-KRM",
+        "normalized_joined_text": "6A42KRM",
+        "exact_match_joined_norm": false,
+        "exact_match_joined_raw": false,
+        "levenshtein_joined_norm": 1,
+        "cer_joined_norm": 0.1667,
+        "edit_ops_joined_norm": [
+          {
+            "op": "insertion",
+            "gt_char": "",
+            "pred_char": "6",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          }
+        ],
+        "mean_confidence": 0.574974,
+        "primary_detection_text": "A42-KRM",
+        "primary_detection_confidence": 0.987922,
+        "exact_match_primary_norm": true,
+        "cer_primary_norm": 0.0,
+        "latency_runs_ms": [
+          743.82,
+          724.51,
+          747.38
+        ],
+        "latency_mean_ms": 738.57,
+        "latency_warm_mean_ms": 735.94,
+        "deterministic": true
+      },
+      {
+        "filename": "vehicle_crop_00.jpg",
+        "role": "Vehicle crop",
+        "dimensions": "495x374x3",
+        "raw_detections_count": 1,
+        "raw_joined_text": "A42-KRM",
+        "normalized_joined_text": "A42KRM",
+        "exact_match_joined_norm": true,
+        "exact_match_joined_raw": true,
+        "levenshtein_joined_norm": 0,
+        "cer_joined_norm": 0.0,
+        "edit_ops_joined_norm": [],
+        "mean_confidence": 0.998151,
+        "primary_detection_text": "A42-KRM",
+        "primary_detection_confidence": 0.998151,
+        "exact_match_primary_norm": true,
+        "cer_primary_norm": 0.0,
+        "latency_runs_ms": [
+          688.08,
+          671.69,
+          684.69
+        ],
+        "latency_mean_ms": 681.49,
+        "latency_warm_mean_ms": 678.19,
+        "deterministic": true
+      },
+      {
+        "filename": "vehicle_lower_crop.jpg",
+        "role": "Lower vehicle crop",
+        "dimensions": "495x187x3",
+        "raw_detections_count": 1,
+        "raw_joined_text": "A42-KRM",
+        "normalized_joined_text": "A42KRM",
+        "exact_match_joined_norm": true,
+        "exact_match_joined_raw": true,
+        "levenshtein_joined_norm": 0,
+        "cer_joined_norm": 0.0,
+        "edit_ops_joined_norm": [],
+        "mean_confidence": 0.999023,
+        "primary_detection_text": "A42-KRM",
+        "primary_detection_confidence": 0.999023,
+        "exact_match_primary_norm": true,
+        "cer_primary_norm": 0.0,
+        "latency_runs_ms": [
+          468.63,
+          463.72,
+          478.05
+        ],
+        "latency_mean_ms": 470.13,
+        "latency_warm_mean_ms": 470.88,
+        "deterministic": true
+      }
+    ],
+    "temporal_full_frames": {
+      "total_frames": 10,
+      "exact_match_joined_count": 0,
+      "exact_match_highest_conf_detection_count": 10,
+      "plate_conf_min": 0.908279,
+      "plate_conf_max": 0.998848,
+      "plate_conf_mean": 0.957103,
+      "spurious_background_detections_per_frame": [
+        3,
+        2,
+        4,
+        3,
+        3,
+        3,
+        2,
+        1,
+        3,
+        3
+      ],
+      "latency_mean_ms": 3087.15,
+      "latency_min_ms": 2520.98,
+      "latency_max_ms": 3503.12
+    }
+  },
+  "tesseract_by_psm": {
+    "psm_3": [
+      {
+        "filename": "candidate_01.jpg",
+        "raw_joined_text": "",
+        "normalized_joined_text": "",
+        "exact_match_joined_norm": false,
+        "levenshtein_joined_norm": 6,
+        "cer_joined_norm": 1.0,
+        "mean_confidence": null,
+        "latency_mean_ms": 532.48
+      },
+      {
+        "filename": "candidate_01_adapt.jpg",
+        "raw_joined_text": "",
+        "normalized_joined_text": "",
+        "exact_match_joined_norm": false,
+        "levenshtein_joined_norm": 6,
+        "cer_joined_norm": 1.0,
+        "mean_confidence": null,
+        "latency_mean_ms": 463.34
+      },
+      {
+        "filename": "vehicle_crop_00.jpg",
+        "raw_joined_text": "",
+        "normalized_joined_text": "",
+        "exact_match_joined_norm": false,
+        "levenshtein_joined_norm": 6,
+        "cer_joined_norm": 1.0,
+        "mean_confidence": null,
+        "latency_mean_ms": 477.8
+      },
+      {
+        "filename": "vehicle_lower_crop.jpg",
+        "raw_joined_text": "",
+        "normalized_joined_text": "",
+        "exact_match_joined_norm": false,
+        "levenshtein_joined_norm": 6,
+        "cer_joined_norm": 1.0,
+        "mean_confidence": null,
+        "latency_mean_ms": 477.72
+      }
+    ],
+    "psm_6": [
+      {
+        "filename": "candidate_01.jpg",
+        "raw_joined_text": "",
+        "normalized_joined_text": "",
+        "exact_match_joined_norm": false,
+        "levenshtein_joined_norm": 6,
+        "cer_joined_norm": 1.0,
+        "mean_confidence": null,
+        "latency_mean_ms": 444.67
+      },
+      {
+        "filename": "candidate_01_adapt.jpg",
+        "raw_joined_text": "",
+        "normalized_joined_text": "",
+        "exact_match_joined_norm": false,
+        "levenshtein_joined_norm": 6,
+        "cer_joined_norm": 1.0,
+        "mean_confidence": null,
+        "latency_mean_ms": 447.93
+      },
+      {
+        "filename": "vehicle_crop_00.jpg",
+        "raw_joined_text": "",
+        "normalized_joined_text": "",
+        "exact_match_joined_norm": false,
+        "levenshtein_joined_norm": 6,
+        "cer_joined_norm": 1.0,
+        "mean_confidence": null,
+        "latency_mean_ms": 510.85
+      },
+      {
+        "filename": "vehicle_lower_crop.jpg",
+        "raw_joined_text": "= —\nB A",
+        "normalized_joined_text": "=BA",
+        "exact_match_joined_norm": false,
+        "levenshtein_joined_norm": 6,
+        "cer_joined_norm": 1.0,
+        "mean_confidence": 0.290156,
+        "latency_mean_ms": 619.81
+      }
+    ],
+    "psm_7": [
+      {
+        "filename": "candidate_01.jpg",
+        "raw_joined_text": "",
+        "normalized_joined_text": "",
+        "exact_match_joined_norm": false,
+        "levenshtein_joined_norm": 6,
+        "cer_joined_norm": 1.0,
+        "mean_confidence": null,
+        "latency_mean_ms": 461.15
+      },
+      {
+        "filename": "candidate_01_adapt.jpg",
+        "raw_joined_text": "W",
+        "normalized_joined_text": "W",
+        "exact_match_joined_norm": false,
+        "levenshtein_joined_norm": 6,
+        "cer_joined_norm": 1.0,
+        "mean_confidence": 0.146823,
+        "latency_mean_ms": 467.34
+      },
+      {
+        "filename": "vehicle_crop_00.jpg",
+        "raw_joined_text": "o4",
+        "normalized_joined_text": "O4",
+        "exact_match_joined_norm": false,
+        "levenshtein_joined_norm": 5,
+        "cer_joined_norm": 0.8333,
+        "mean_confidence": 0.108802,
+        "latency_mean_ms": 646.48
+      },
+      {
+        "filename": "vehicle_lower_crop.jpg",
+        "raw_joined_text": "",
+        "normalized_joined_text": "",
+        "exact_match_joined_norm": false,
+        "levenshtein_joined_norm": 6,
+        "cer_joined_norm": 1.0,
+        "mean_confidence": null,
+        "latency_mean_ms": 443.37
+      }
+    ],
+    "psm_8": [
+      {
+        "filename": "candidate_01.jpg",
+        "raw_joined_text": "[\"3?@",
+        "normalized_joined_text": "[3?@",
+        "exact_match_joined_norm": false,
+        "levenshtein_joined_norm": 6,
+        "cer_joined_norm": 1.0,
+        "mean_confidence": 0.538311,
+        "latency_mean_ms": 533.1
+      },
+      {
+        "filename": "candidate_01_adapt.jpg",
+        "raw_joined_text": "W",
+        "normalized_joined_text": "W",
+        "exact_match_joined_norm": false,
+        "levenshtein_joined_norm": 6,
+        "cer_joined_norm": 1.0,
+        "mean_confidence": 0.146823,
+        "latency_mean_ms": 506.75
+      },
+      {
+        "filename": "vehicle_crop_00.jpg",
+        "raw_joined_text": "o4",
+        "normalized_joined_text": "O4",
+        "exact_match_joined_norm": false,
+        "levenshtein_joined_norm": 5,
+        "cer_joined_norm": 0.8333,
+        "mean_confidence": 0.108802,
+        "latency_mean_ms": 619.7
+      },
+      {
+        "filename": "vehicle_lower_crop.jpg",
+        "raw_joined_text": ";g@i;",
+        "normalized_joined_text": "G@I",
+        "exact_match_joined_norm": false,
+        "levenshtein_joined_norm": 6,
+        "cer_joined_norm": 1.0,
+        "mean_confidence": 0.423019,
+        "latency_mean_ms": 668.77
+      }
+    ],
+    "psm_11": [
+      {
+        "filename": "candidate_01.jpg",
+        "raw_joined_text": "",
+        "normalized_joined_text": "",
+        "exact_match_joined_norm": false,
+        "levenshtein_joined_norm": 6,
+        "cer_joined_norm": 1.0,
+        "mean_confidence": null,
+        "latency_mean_ms": 446.96
+      },
+      {
+        "filename": "candidate_01_adapt.jpg",
+        "raw_joined_text": "ALR-KR",
+        "normalized_joined_text": "ALRKR",
+        "exact_match_joined_norm": false,
+        "levenshtein_joined_norm": 3,
+        "cer_joined_norm": 0.5,
+        "mean_confidence": 0.0,
+        "latency_mean_ms": 474.74
+      },
+      {
+        "filename": "vehicle_crop_00.jpg",
+        "raw_joined_text": "_ 4",
+        "normalized_joined_text": "4",
+        "exact_match_joined_norm": false,
+        "levenshtein_joined_norm": 5,
+        "cer_joined_norm": 0.8333,
+        "mean_confidence": 0.168098,
+        "latency_mean_ms": 612.24
+      },
+      {
+        "filename": "vehicle_lower_crop.jpg",
+        "raw_joined_text": "i\n\n——\n\n=\n\n——",
+        "normalized_joined_text": "I=",
+        "exact_match_joined_norm": false,
+        "levenshtein_joined_norm": 6,
+        "cer_joined_norm": 1.0,
+        "mean_confidence": 0.504589,
+        "latency_mean_ms": 552.26
+      }
+    ]
+  }
+}

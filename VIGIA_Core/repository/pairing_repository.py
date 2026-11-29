@@ -756,14 +756,39 @@ class PsycopgPairingRepository:
         finally:
             conn.close()
 
-    def list_active_devices(self) -> List[ActiveDeviceDTO]:
-        """Obtiene la lista de dispositivos autorizados activos para el Dashboard."""
+    def get_credential_id_for_request(self, id_solicitud: UUID) -> Optional[str]:
+        """Retorna el UUID de `camara_credencial` asociado a `id_solicitud`, o None."""
+        conn = self._get_connection()
+        try:
+            with conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "SELECT id_credencial FROM camara_credencial WHERE id_solicitud = %s;",
+                        (str(id_solicitud),),
+                    )
+                    row = cur.fetchone()
+                    return str(row[0]) if row else None
+        except Exception as exc:
+            logger.warning("No se pudo consultar id_credencial para solicitud %s: %s", id_solicitud, exc)
+            return None
+        finally:
+            conn.close()
+
+    def list_active_devices(self, *, only_active: bool = False) -> List[ActiveDeviceDTO]:
+        """Obtiene la lista de dispositivos autorizados para el Dashboard."""
+        where_clause = "WHERE cc.activa = TRUE" if only_active else ""
         conn = self._get_connection()
         try:
             with conn:
                 with conn.cursor(cursor_factory=RealDictCursor) as cur:
                     cur.execute(
-                        """
+                        f"""
+                        WITH ult_act AS (
+                            SELECT av.id_camara, MAX(d.fecha_hora) AS ultima_actividad
+                            FROM deteccion d
+                            JOIN area_vision av ON av.id_area_vision = d.id_area_vision
+                            GROUP BY av.id_camara
+                        )
                         SELECT 
                             cc.id_credencial,
                             cc.id_camara,
@@ -773,15 +798,12 @@ class PsycopgPairingRepository:
                             pr.dispositivo_info,
                             cc.activado_en,
                             cc.activa,
-                            (
-                                SELECT MAX(fecha_hora) 
-                                FROM deteccion d 
-                                JOIN area_vision av ON av.id_area_vision = d.id_area_vision 
-                                WHERE av.id_camara = c.id_camara
-                            ) AS ultima_actividad
+                            ua.ultima_actividad
                         FROM camara_credencial cc
                         JOIN camara c ON c.id_camara = cc.id_camara
                         LEFT JOIN camera_pairing_request pr ON pr.id_solicitud = cc.id_solicitud
+                        LEFT JOIN ult_act ua ON ua.id_camara = c.id_camara
+                        {where_clause}
                         ORDER BY cc.activado_en DESC;
                         """
                     )

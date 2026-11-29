@@ -30,6 +30,12 @@ import threading
 from datetime import datetime, timezone
 from typing import Any, Callable, Dict, List, Optional, Protocol, Tuple, Union, runtime_checkable
 
+from VIGIA_Vision.capture.optical_config import (
+    CaptureProfile,
+    EffectiveCaptureParams,
+    load_capture_profile_from_env,
+    negotiate_opencv_capture,
+)
 from VIGIA_Vision.detection.models import CaptureReadResult
 
 
@@ -221,12 +227,16 @@ class OpenCVCaptureSource:
         capture_factory: Optional[Callable[[Union[int, str]], Any]] = None,
         clock: Optional[Callable[[], datetime]] = None,
         backend_preference: Optional[str] = None,
+        capture_profile: Optional[CaptureProfile] = None,
+        codigo_camara: Optional[str] = None,
     ) -> None:
         self._raw_source_uri: Union[int, str] = source_uri
         resolved_uri, is_usb = parse_usb_source_uri(source_uri)
         self._source_uri: Union[int, str] = resolved_uri
         self._is_usb: bool = is_usb
         self._backend_preference: Optional[str] = backend_preference
+        self._capture_profile: Optional[CaptureProfile] = capture_profile
+        self._codigo_camara: Optional[str] = codigo_camara
 
         self._capture_factory = capture_factory
         self._clock = clock or (lambda: datetime.now(timezone.utc))
@@ -234,6 +244,7 @@ class OpenCVCaptureSource:
         self._sequence: int = 0
         self._last_frame: Optional[Any] = None
         self._resolved_backend: Optional[str] = None
+        self._effective_capture_params: Optional[EffectiveCaptureParams] = None
         self._lock = threading.RLock()
 
     @property
@@ -251,6 +262,10 @@ class OpenCVCaptureSource:
     @property
     def resolved_backend(self) -> Optional[str]:
         return self._resolved_backend
+
+    @property
+    def effective_capture_params(self) -> Optional[EffectiveCaptureParams]:
+        return self._effective_capture_params
 
     def get_last_frame(self) -> Tuple[int, Optional[Any]]:
         """Retorna ``(sequence, frame)`` del último fotograma capturado bajo lock."""
@@ -342,9 +357,17 @@ class OpenCVCaptureSource:
                     pass
                 self._cap = None
                 self._resolved_backend = None
+                self._effective_capture_params = None
                 return False
 
             self._cap = cap
+            if self._capture_profile is not None or (self._is_usb and self._capture_factory is None):
+                profile = self._capture_profile or load_capture_profile_from_env(self._codigo_camara)
+                self._effective_capture_params = negotiate_opencv_capture(
+                    cap,
+                    profile,
+                    backend=self._resolved_backend,
+                )
             return True
 
     def _is_cap_opened(self) -> bool:

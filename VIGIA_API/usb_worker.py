@@ -24,6 +24,7 @@ from typing import Any, Callable, Dict, Optional
 import cv2
 
 from VIGIA_Core.domain.vision_result import VisionStatus
+from VIGIA_API.vision_serializer import serialize_vehicle_color_attributes
 from VIGIA_Vision.capture.sources import OpenCVCaptureSource
 from VIGIA_Vision.detection.roi_and_preprocess import project_normalized_roi
 from VIGIA_Vision.runtime.coordinator import VisionEngineCoordinator
@@ -278,7 +279,14 @@ class CameraPullWorker:
                             if persist_flag and vr.vehicle_detected and envelope.id_deteccion is not None:
                                 cam_persist_state["last_persist_ts"] = now_mono
                                 self._last_persist_timestamps[self.codigo_camara] = now_mono
-                            cam_persist_state["had_vehicle"] = bool(vr.vehicle_detected)
+                            temp_snap = getattr(envelope, "temporal_snapshot", None)
+                            if temp_snap is not None:
+                                cam_persist_state["had_vehicle"] = bool(
+                                    getattr(temp_snap, "vehicle_present", False)
+                                    or getattr(temp_snap, "roi_vehicle_detected", False)
+                                )
+                            else:
+                                cam_persist_state["had_vehicle"] = bool(vr.vehicle_detected)
 
                             seq, frame_bgr = slot.source.get_last_frame()
                             if frame_bgr is not None and not self._stop_event.is_set():
@@ -291,11 +299,14 @@ class CameraPullWorker:
                                             slot.area, frame_width=w, frame_height=h
                                         )
                                     dets = envelope.detections_in_roi if envelope else ()
-                                    annotated_bgr = render_annotated_frame(
-                                        frame_bgr,
-                                        detections_in_roi=dets,
-                                        pixel_roi=pixel_roi,
-                                    )
+                                    if dets or pixel_roi is not None:
+                                        annotated_bgr = render_annotated_frame(
+                                            frame_bgr,
+                                            detections_in_roi=dets,
+                                            pixel_roi=pixel_roi,
+                                        )
+                                    else:
+                                        annotated_bgr = frame_bgr
                                     ok_enc, enc_bytes = cv2.imencode(
                                         ".jpg",
                                         annotated_bgr,
@@ -317,6 +328,7 @@ class CameraPullWorker:
 
                                 if live_jpeg is not None and not self._stop_event.is_set():
                                     latency_ms = round((time.perf_counter() - tick_start) * 1000)
+                                    color_attrs = serialize_vehicle_color_attributes(envelope, vr)
                                     cond = self._get_condition(self.codigo_camara)
                                     with cond:
                                         if not self._stop_event.is_set():
@@ -328,6 +340,18 @@ class CameraPullWorker:
                                                 "vehicle_detected": bool(vr.vehicle_detected),
                                                 "tipo_vehiculo": vr.vehicle_type_pred,
                                                 "confianza": vr.vehicle_confidence,
+                                                "plate_located": bool(vr.plate_located),
+                                                "plate_text": vr.plate_text,
+                                                "plate_raw_text": getattr(envelope, "plate_raw_text", None),
+                                                "plate_confidence": vr.plate_confidence,
+                                                "ocr_stage": getattr(envelope, "ocr_stage", None),
+                                                "perspective": getattr(envelope, "perspective", "FRONTAL"),
+                                                "track_id": getattr(envelope, "track_id", None),
+                                                "id_deteccion": str(envelope.id_deteccion) if envelope.id_deteccion else None,
+                                                "vehicle_color_pred": color_attrs["vehicle_color_pred"],
+                                                "vehicle_color_confidence": color_attrs["vehicle_color_confidence"],
+                                                "vehicle_color_hex": color_attrs.get("vehicle_color_hex"),
+                                                "vehicle_color_results": color_attrs["vehicle_color_results"],
                                                 "in_roi": envelope.metrics.in_roi_now if envelope else 0,
                                                 "latency_ms": latency_ms,
                                             }

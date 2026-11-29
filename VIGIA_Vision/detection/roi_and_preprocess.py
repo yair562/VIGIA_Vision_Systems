@@ -19,7 +19,7 @@ Reglas de diseño:
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Sequence, Tuple
+from typing import Any, Callable, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -178,22 +178,20 @@ def filter_detections_by_roi(
     detections: Sequence[RawVehicleDetection],
     pixel_roi: PixelROI,
     min_confidence: float,
+    *,
+    profile: Optional[Any] = None,
+    type_mapper: Optional[Callable[[Optional[str]], Optional[str]]] = None,
 ) -> Tuple[Tuple[RawVehicleDetection, ...], int]:
     """
     Filtra las detecciones vehiculares conservando únicamente aquellas que:
-    1. Tienen ``confidence >= min_confidence``.
-    2. Tienen el centroide de su ``BoundingBox`` dentro de ``pixel_roi`` (bordes inclusivos).
+    1. Cumplen el umbral de confianza (``min_confidence`` o el umbral específico
+       del ``profile`` por tipo de vehículo, ej. ``MOTOCICLETA`` en cámara trasera).
+    2. Pertenecen a ``profile.expected_vehicle_types`` cuando se provee perfil.
+    3. Tienen el centroide de su ``BoundingBox`` dentro de ``pixel_roi`` (bordes inclusivos).
 
     Las detecciones válidas se retornan ordenadas de mayor a menor confianza
     (y por mayor área en caso de empate) para una selección determinista del
     vehículo primario.
-
-    Retorna
-    -------
-    Tuple[Tuple[RawVehicleDetection, ...], int]
-        ``(detecciones_dentro_del_roi, conteo_excluidas_fuera_del_roi)``
-        donde ``conteo_excluidas_fuera_del_roi`` contabiliza las detecciones que
-        superaron ``min_confidence`` pero cuyo centroide cayó fuera del ROI.
     """
     if not (0.0 < min_confidence <= 1.0):
         raise ValueError(f"min_confidence={min_confidence!r} debe pertenecer a (0.0, 1.0].")
@@ -202,7 +200,23 @@ def filter_detections_by_roi(
     excluded_outside_roi = 0
 
     for det in detections:
-        if det.confidence < min_confidence:
+        domain_type = type_mapper(det.raw_label) if callable(type_mapper) else None
+        if profile is not None:
+            if hasattr(profile, "accepts_vehicle_type") and not profile.accepts_vehicle_type(domain_type):
+                continue
+            eff_min_conf = (
+                float(profile.confidence_threshold_for(domain_type))
+                if hasattr(profile, "confidence_threshold_for")
+                else float(min_confidence)
+            )
+            # Respetar override explícito del llamador cuando no hay override por tipo en el perfil
+            conf_by_type = getattr(profile, "confidence_by_type", {}) or {}
+            if not (domain_type and domain_type.upper() in conf_by_type):
+                eff_min_conf = float(min_confidence)
+        else:
+            eff_min_conf = float(min_confidence)
+
+        if det.confidence < eff_min_conf:
             continue
         if pixel_roi.contains_bbox_centroid(det.bbox):
             inside.append(det)

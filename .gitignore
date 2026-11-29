@@ -50,6 +50,12 @@ __pycache__/
 *.cert
 *.crt
 *.pfx
+*.token
+*.crl
+certs/active_generation.json
+certs/crl_state.json
+certs/audit/
+certs/generations/
 
 # ------------------------------------------------------------------------------
 # 4. Archivos de Entorno de Desarrollo (IDEs y Editores)
@@ -130,6 +136,7 @@ data_annotated_temp/
 
 # Almacenamiento de evidencias fotográficas (imágenes de vehículos y placas reales)
 evidencias_vigia/
+experiments/live_plate_capture_04d1/
 
 # ------------------------------------------------------------------------------
 # 9. Hardware, Microcontroladores y Artefactos Compilados

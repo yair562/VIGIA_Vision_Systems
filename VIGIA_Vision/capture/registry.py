@@ -29,6 +29,7 @@ from VIGIA_Vision.capture.sources import (
     MobilePushFrameBuffer,
     OpenCVCaptureSource,
 )
+from VIGIA_Vision.config.camera_profile import CameraProcessingProfile
 from VIGIA_Vision.config.topology_validator import (
     AreaConfigDTO,
     CameraConfigDTO,
@@ -43,12 +44,28 @@ class UnregisteredCameraError(KeyError):
 @dataclass(frozen=True)
 class BoundCameraSlot:
     """
-    Contexto inmutable que enlaza una posición operativa validada con su fuente.
+    Contexto inmutable que enlaza una posición operativa validada con su fuente
+    y su perfil de procesamiento (perspectiva, carril, umbrales, OCR, color).
     """
 
     camera: CameraConfigDTO
     area: AreaConfigDTO
     source: IFrameCaptureSource
+    profile: Optional[CameraProcessingProfile] = None
+
+    @property
+    def effective_profile(self) -> CameraProcessingProfile:
+        """Retorna el perfil explícito o uno derivado deterministamente desde cámara+área."""
+        if self.profile is not None:
+            return self.profile
+        return CameraProcessingProfile.from_camera_and_area(
+            camera_code=self.camera.codigo,
+            tipo_movimiento=self.area.tipo_movimiento,
+            perspectiva=getattr(self.camera, "perspectiva", "FRONTAL"),
+            carril=getattr(self.camera, "carril", None),
+            perfil_procesamiento=getattr(self.camera, "perfil_procesamiento", None),
+            roi_normalized=(self.area.x_min, self.area.y_min, self.area.x_max, self.area.y_max),
+        )
 
 
 class CameraSourceRegistry:
@@ -87,10 +104,7 @@ class CameraSourceRegistry:
         self._mobile_ttl_seconds = float(mobile_ttl_seconds)
         self._lock = threading.RLock()
 
-        allowed_pairs: Tuple[Tuple[CameraConfigDTO, AreaConfigDTO], ...] = (
-            (topology.cam_entrada, topology.area_entrada),
-            (topology.cam_salida, topology.area_salida),
-        )
+        allowed_pairs: Tuple[Tuple[CameraConfigDTO, AreaConfigDTO], ...] = topology.all_bindings
         allowed_codes = {cam.codigo for cam, _ in allowed_pairs}
 
         if sources is not None:
@@ -119,10 +133,19 @@ class CameraSourceRegistry:
                 raise TypeError(
                     f"La fuente para '{cam_dto.codigo}' no implementa IFrameCaptureSource."
                 )
+            cam_profile = CameraProcessingProfile.from_camera_and_area(
+                camera_code=cam_dto.codigo,
+                tipo_movimiento=area_dto.tipo_movimiento,
+                perspectiva=getattr(cam_dto, "perspectiva", "FRONTAL"),
+                carril=getattr(cam_dto, "carril", None),
+                perfil_procesamiento=getattr(cam_dto, "perfil_procesamiento", None),
+                roi_normalized=(area_dto.x_min, area_dto.y_min, area_dto.x_max, area_dto.y_max),
+            )
             slots[cam_dto.codigo] = BoundCameraSlot(
                 camera=cam_dto,
                 area=area_dto,
                 source=src,
+                profile=cam_profile,
             )
 
         self._slots: Dict[str, BoundCameraSlot] = slots

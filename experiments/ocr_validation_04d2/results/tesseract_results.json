@@ -1,0 +1,2485 @@
+{
+  "engine": "Tesseract OCR",
+  "engine_version": "tesseract 5.5.0",
+  "engine_version_full": "tesseract 5.5.0\n leptonica-1.84.1\n  libgif 5.2.2 : libjpeg 8d (libjpeg-turbo 3.0.4) : libpng 1.6.59 : libtiff 4.7.2 : zlib 1.3.1 : libwebp 1.4.0\n Found AVX512BW\n Found AVX512F\n Found AVX512VNNI\n Found AVX2\n Found AVX\n Found FMA\n Found SSE4.1\n Found OpenMP 201511",
+  "backend": {
+    "isolation": "ephemeral Alpine 3.21 Docker container (read-only /data mount)",
+    "python_version": "3.12.16",
+    "language": "eng",
+    "device": "cpu"
+  },
+  "ground_truth": {
+    "vehicle_id": "VIGIA-01",
+    "state_theme": "CDMX",
+    "plate_raw": "A42-KRM"
+  },
+  "results_by_psm": {
+    "psm_3": [
+      {
+        "filename": "candidate_01.jpg",
+        "role": "Original-looking plate",
+        "psm": 3,
+        "psm_description": "Default fully automatic page segmentation (PSM 3)",
+        "dimensions": {
+          "width_px": 134,
+          "height_px": 93,
+          "channels": 3
+        },
+        "runs": 3,
+        "deterministic_across_runs": true,
+        "latency_ms": {
+          "runs": [
+            627.13,
+            503.82,
+            466.48
+          ],
+          "first_run_ms": 627.13,
+          "mean_ms": 532.48,
+          "min_ms": 466.48,
+          "max_ms": 627.13
+        },
+        "raw_tokens": [],
+        "raw_joined_text": "",
+        "mean_confidence": null,
+        "eval_joined": {
+          "raw_text": "",
+          "normalized_text": "",
+          "gt_raw": "A42-KRM",
+          "gt_normalized": "A42KRM",
+          "exact_match_normalized": false,
+          "levenshtein_normalized": 6,
+          "cer_normalized": 1.0,
+          "exact_match_raw": false,
+          "levenshtein_raw": 7,
+          "cer_raw": 1.0,
+          "edit_ops_normalized": [
+            {
+              "op": "deletion",
+              "gt_char": "A",
+              "pred_char": "",
+              "gt_pos": 0,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "4",
+              "pred_char": "",
+              "gt_pos": 1,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "2",
+              "pred_char": "",
+              "gt_pos": 2,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "K",
+              "pred_char": "",
+              "gt_pos": 3,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "R",
+              "pred_char": "",
+              "gt_pos": 4,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "M",
+              "pred_char": "",
+              "gt_pos": 5,
+              "is_known_ambiguous_pair": false
+            }
+          ]
+        }
+      },
+      {
+        "filename": "candidate_01_adapt.jpg",
+        "role": "Adaptive black-and-white plate",
+        "psm": 3,
+        "psm_description": "Default fully automatic page segmentation (PSM 3)",
+        "dimensions": {
+          "width_px": 134,
+          "height_px": 93,
+          "channels": 1
+        },
+        "runs": 3,
+        "deterministic_across_runs": true,
+        "latency_ms": {
+          "runs": [
+            484.56,
+            444.11,
+            461.36
+          ],
+          "first_run_ms": 484.56,
+          "mean_ms": 463.34,
+          "min_ms": 444.11,
+          "max_ms": 484.56
+        },
+        "raw_tokens": [],
+        "raw_joined_text": "",
+        "mean_confidence": null,
+        "eval_joined": {
+          "raw_text": "",
+          "normalized_text": "",
+          "gt_raw": "A42-KRM",
+          "gt_normalized": "A42KRM",
+          "exact_match_normalized": false,
+          "levenshtein_normalized": 6,
+          "cer_normalized": 1.0,
+          "exact_match_raw": false,
+          "levenshtein_raw": 7,
+          "cer_raw": 1.0,
+          "edit_ops_normalized": [
+            {
+              "op": "deletion",
+              "gt_char": "A",
+              "pred_char": "",
+              "gt_pos": 0,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "4",
+              "pred_char": "",
+              "gt_pos": 1,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "2",
+              "pred_char": "",
+              "gt_pos": 2,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "K",
+              "pred_char": "",
+              "gt_pos": 3,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "R",
+              "pred_char": "",
+              "gt_pos": 4,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "M",
+              "pred_char": "",
+              "gt_pos": 5,
+              "is_known_ambiguous_pair": false
+            }
+          ]
+        }
+      },
+      {
+        "filename": "vehicle_crop_00.jpg",
+        "role": "Vehicle crop",
+        "psm": 3,
+        "psm_description": "Default fully automatic page segmentation (PSM 3)",
+        "dimensions": {
+          "width_px": 495,
+          "height_px": 374,
+          "channels": 3
+        },
+        "runs": 3,
+        "deterministic_across_runs": true,
+        "latency_ms": {
+          "runs": [
+            479.45,
+            477.84,
+            476.11
+          ],
+          "first_run_ms": 479.45,
+          "mean_ms": 477.8,
+          "min_ms": 476.11,
+          "max_ms": 479.45
+        },
+        "raw_tokens": [],
+        "raw_joined_text": "",
+        "mean_confidence": null,
+        "eval_joined": {
+          "raw_text": "",
+          "normalized_text": "",
+          "gt_raw": "A42-KRM",
+          "gt_normalized": "A42KRM",
+          "exact_match_normalized": false,
+          "levenshtein_normalized": 6,
+          "cer_normalized": 1.0,
+          "exact_match_raw": false,
+          "levenshtein_raw": 7,
+          "cer_raw": 1.0,
+          "edit_ops_normalized": [
+            {
+              "op": "deletion",
+              "gt_char": "A",
+              "pred_char": "",
+              "gt_pos": 0,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "4",
+              "pred_char": "",
+              "gt_pos": 1,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "2",
+              "pred_char": "",
+              "gt_pos": 2,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "K",
+              "pred_char": "",
+              "gt_pos": 3,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "R",
+              "pred_char": "",
+              "gt_pos": 4,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "M",
+              "pred_char": "",
+              "gt_pos": 5,
+              "is_known_ambiguous_pair": false
+            }
+          ]
+        }
+      },
+      {
+        "filename": "vehicle_lower_crop.jpg",
+        "role": "Lower vehicle crop",
+        "psm": 3,
+        "psm_description": "Default fully automatic page segmentation (PSM 3)",
+        "dimensions": {
+          "width_px": 495,
+          "height_px": 187,
+          "channels": 3
+        },
+        "runs": 3,
+        "deterministic_across_runs": true,
+        "latency_ms": {
+          "runs": [
+            485.49,
+            495.89,
+            451.77
+          ],
+          "first_run_ms": 485.49,
+          "mean_ms": 477.72,
+          "min_ms": 451.77,
+          "max_ms": 495.89
+        },
+        "raw_tokens": [],
+        "raw_joined_text": "",
+        "mean_confidence": null,
+        "eval_joined": {
+          "raw_text": "",
+          "normalized_text": "",
+          "gt_raw": "A42-KRM",
+          "gt_normalized": "A42KRM",
+          "exact_match_normalized": false,
+          "levenshtein_normalized": 6,
+          "cer_normalized": 1.0,
+          "exact_match_raw": false,
+          "levenshtein_raw": 7,
+          "cer_raw": 1.0,
+          "edit_ops_normalized": [
+            {
+              "op": "deletion",
+              "gt_char": "A",
+              "pred_char": "",
+              "gt_pos": 0,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "4",
+              "pred_char": "",
+              "gt_pos": 1,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "2",
+              "pred_char": "",
+              "gt_pos": 2,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "K",
+              "pred_char": "",
+              "gt_pos": 3,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "R",
+              "pred_char": "",
+              "gt_pos": 4,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "M",
+              "pred_char": "",
+              "gt_pos": 5,
+              "is_known_ambiguous_pair": false
+            }
+          ]
+        }
+      }
+    ],
+    "psm_6": [
+      {
+        "filename": "candidate_01.jpg",
+        "role": "Original-looking plate",
+        "psm": 6,
+        "psm_description": "Single uniform block of text (PSM 6)",
+        "dimensions": {
+          "width_px": 134,
+          "height_px": 93,
+          "channels": 3
+        },
+        "runs": 3,
+        "deterministic_across_runs": true,
+        "latency_ms": {
+          "runs": [
+            456.02,
+            429.52,
+            448.47
+          ],
+          "first_run_ms": 456.02,
+          "mean_ms": 444.67,
+          "min_ms": 429.52,
+          "max_ms": 456.02
+        },
+        "raw_tokens": [],
+        "raw_joined_text": "",
+        "mean_confidence": null,
+        "eval_joined": {
+          "raw_text": "",
+          "normalized_text": "",
+          "gt_raw": "A42-KRM",
+          "gt_normalized": "A42KRM",
+          "exact_match_normalized": false,
+          "levenshtein_normalized": 6,
+          "cer_normalized": 1.0,
+          "exact_match_raw": false,
+          "levenshtein_raw": 7,
+          "cer_raw": 1.0,
+          "edit_ops_normalized": [
+            {
+              "op": "deletion",
+              "gt_char": "A",
+              "pred_char": "",
+              "gt_pos": 0,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "4",
+              "pred_char": "",
+              "gt_pos": 1,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "2",
+              "pred_char": "",
+              "gt_pos": 2,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "K",
+              "pred_char": "",
+              "gt_pos": 3,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "R",
+              "pred_char": "",
+              "gt_pos": 4,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "M",
+              "pred_char": "",
+              "gt_pos": 5,
+              "is_known_ambiguous_pair": false
+            }
+          ]
+        }
+      },
+      {
+        "filename": "candidate_01_adapt.jpg",
+        "role": "Adaptive black-and-white plate",
+        "psm": 6,
+        "psm_description": "Single uniform block of text (PSM 6)",
+        "dimensions": {
+          "width_px": 134,
+          "height_px": 93,
+          "channels": 1
+        },
+        "runs": 3,
+        "deterministic_across_runs": true,
+        "latency_ms": {
+          "runs": [
+            446.6,
+            438.81,
+            458.38
+          ],
+          "first_run_ms": 446.6,
+          "mean_ms": 447.93,
+          "min_ms": 438.81,
+          "max_ms": 458.38
+        },
+        "raw_tokens": [],
+        "raw_joined_text": "",
+        "mean_confidence": null,
+        "eval_joined": {
+          "raw_text": "",
+          "normalized_text": "",
+          "gt_raw": "A42-KRM",
+          "gt_normalized": "A42KRM",
+          "exact_match_normalized": false,
+          "levenshtein_normalized": 6,
+          "cer_normalized": 1.0,
+          "exact_match_raw": false,
+          "levenshtein_raw": 7,
+          "cer_raw": 1.0,
+          "edit_ops_normalized": [
+            {
+              "op": "deletion",
+              "gt_char": "A",
+              "pred_char": "",
+              "gt_pos": 0,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "4",
+              "pred_char": "",
+              "gt_pos": 1,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "2",
+              "pred_char": "",
+              "gt_pos": 2,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "K",
+              "pred_char": "",
+              "gt_pos": 3,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "R",
+              "pred_char": "",
+              "gt_pos": 4,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "M",
+              "pred_char": "",
+              "gt_pos": 5,
+              "is_known_ambiguous_pair": false
+            }
+          ]
+        }
+      },
+      {
+        "filename": "vehicle_crop_00.jpg",
+        "role": "Vehicle crop",
+        "psm": 6,
+        "psm_description": "Single uniform block of text (PSM 6)",
+        "dimensions": {
+          "width_px": 495,
+          "height_px": 374,
+          "channels": 3
+        },
+        "runs": 3,
+        "deterministic_across_runs": true,
+        "latency_ms": {
+          "runs": [
+            490.04,
+            499.92,
+            542.6
+          ],
+          "first_run_ms": 490.04,
+          "mean_ms": 510.85,
+          "min_ms": 490.04,
+          "max_ms": 542.6
+        },
+        "raw_tokens": [],
+        "raw_joined_text": "",
+        "mean_confidence": null,
+        "eval_joined": {
+          "raw_text": "",
+          "normalized_text": "",
+          "gt_raw": "A42-KRM",
+          "gt_normalized": "A42KRM",
+          "exact_match_normalized": false,
+          "levenshtein_normalized": 6,
+          "cer_normalized": 1.0,
+          "exact_match_raw": false,
+          "levenshtein_raw": 7,
+          "cer_raw": 1.0,
+          "edit_ops_normalized": [
+            {
+              "op": "deletion",
+              "gt_char": "A",
+              "pred_char": "",
+              "gt_pos": 0,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "4",
+              "pred_char": "",
+              "gt_pos": 1,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "2",
+              "pred_char": "",
+              "gt_pos": 2,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "K",
+              "pred_char": "",
+              "gt_pos": 3,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "R",
+              "pred_char": "",
+              "gt_pos": 4,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "M",
+              "pred_char": "",
+              "gt_pos": 5,
+              "is_known_ambiguous_pair": false
+            }
+          ]
+        }
+      },
+      {
+        "filename": "vehicle_lower_crop.jpg",
+        "role": "Lower vehicle crop",
+        "psm": 6,
+        "psm_description": "Single uniform block of text (PSM 6)",
+        "dimensions": {
+          "width_px": 495,
+          "height_px": 187,
+          "channels": 3
+        },
+        "runs": 3,
+        "deterministic_across_runs": true,
+        "latency_ms": {
+          "runs": [
+            616.8,
+            647.87,
+            594.77
+          ],
+          "first_run_ms": 616.8,
+          "mean_ms": 619.81,
+          "min_ms": 594.77,
+          "max_ms": 647.87
+        },
+        "raw_tokens": [
+          {
+            "text": "=",
+            "confidence": 0.620484,
+            "confidence_raw_pct": 62.05,
+            "bbox": {
+              "left": 4,
+              "top": 0,
+              "width": 97,
+              "height": 33
+            }
+          },
+          {
+            "text": "—",
+            "confidence": 0.366983,
+            "confidence_raw_pct": 36.7,
+            "bbox": {
+              "left": 348,
+              "top": 0,
+              "width": 45,
+              "height": 4
+            }
+          },
+          {
+            "text": "B",
+            "confidence": 0.173155,
+            "confidence_raw_pct": 17.32,
+            "bbox": {
+              "left": 0,
+              "top": 155,
+              "width": 62,
+              "height": 32
+            }
+          },
+          {
+            "text": "A",
+            "confidence": 0.0,
+            "confidence_raw_pct": 0.0,
+            "bbox": {
+              "left": 122,
+              "top": 155,
+              "width": 92,
+              "height": 32
+            }
+          }
+        ],
+        "raw_joined_text": "= —\nB A",
+        "mean_confidence": 0.290156,
+        "eval_joined": {
+          "raw_text": "= —\nB A",
+          "normalized_text": "=BA",
+          "gt_raw": "A42-KRM",
+          "gt_normalized": "A42KRM",
+          "exact_match_normalized": false,
+          "levenshtein_normalized": 6,
+          "cer_normalized": 1.0,
+          "exact_match_raw": false,
+          "levenshtein_raw": 7,
+          "cer_raw": 1.0,
+          "edit_ops_normalized": [
+            {
+              "op": "deletion",
+              "gt_char": "A",
+              "pred_char": "",
+              "gt_pos": 0,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "4",
+              "pred_char": "",
+              "gt_pos": 1,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "2",
+              "pred_char": "",
+              "gt_pos": 2,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "substitution",
+              "gt_char": "K",
+              "pred_char": "=",
+              "gt_pos": 3,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "substitution",
+              "gt_char": "R",
+              "pred_char": "B",
+              "gt_pos": 4,
+              "is_known_ambiguous_pair": true
+            },
+            {
+              "op": "substitution",
+              "gt_char": "M",
+              "pred_char": "A",
+              "gt_pos": 5,
+              "is_known_ambiguous_pair": false
+            }
+          ]
+        }
+      }
+    ],
+    "psm_7": [
+      {
+        "filename": "candidate_01.jpg",
+        "role": "Original-looking plate",
+        "psm": 7,
+        "psm_description": "Single text line (PSM 7)",
+        "dimensions": {
+          "width_px": 134,
+          "height_px": 93,
+          "channels": 3
+        },
+        "runs": 3,
+        "deterministic_across_runs": true,
+        "latency_ms": {
+          "runs": [
+            478.64,
+            431.27,
+            473.55
+          ],
+          "first_run_ms": 478.64,
+          "mean_ms": 461.15,
+          "min_ms": 431.27,
+          "max_ms": 478.64
+        },
+        "raw_tokens": [],
+        "raw_joined_text": "",
+        "mean_confidence": null,
+        "eval_joined": {
+          "raw_text": "",
+          "normalized_text": "",
+          "gt_raw": "A42-KRM",
+          "gt_normalized": "A42KRM",
+          "exact_match_normalized": false,
+          "levenshtein_normalized": 6,
+          "cer_normalized": 1.0,
+          "exact_match_raw": false,
+          "levenshtein_raw": 7,
+          "cer_raw": 1.0,
+          "edit_ops_normalized": [
+            {
+              "op": "deletion",
+              "gt_char": "A",
+              "pred_char": "",
+              "gt_pos": 0,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "4",
+              "pred_char": "",
+              "gt_pos": 1,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "2",
+              "pred_char": "",
+              "gt_pos": 2,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "K",
+              "pred_char": "",
+              "gt_pos": 3,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "R",
+              "pred_char": "",
+              "gt_pos": 4,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "M",
+              "pred_char": "",
+              "gt_pos": 5,
+              "is_known_ambiguous_pair": false
+            }
+          ]
+        }
+      },
+      {
+        "filename": "candidate_01_adapt.jpg",
+        "role": "Adaptive black-and-white plate",
+        "psm": 7,
+        "psm_description": "Single text line (PSM 7)",
+        "dimensions": {
+          "width_px": 134,
+          "height_px": 93,
+          "channels": 1
+        },
+        "runs": 3,
+        "deterministic_across_runs": true,
+        "latency_ms": {
+          "runs": [
+            488.2,
+            459.78,
+            454.03
+          ],
+          "first_run_ms": 488.2,
+          "mean_ms": 467.34,
+          "min_ms": 454.03,
+          "max_ms": 488.2
+        },
+        "raw_tokens": [
+          {
+            "text": "W",
+            "confidence": 0.146823,
+            "confidence_raw_pct": 14.68,
+            "bbox": {
+              "left": 0,
+              "top": 0,
+              "width": 134,
+              "height": 93
+            }
+          }
+        ],
+        "raw_joined_text": "W",
+        "mean_confidence": 0.146823,
+        "eval_joined": {
+          "raw_text": "W",
+          "normalized_text": "W",
+          "gt_raw": "A42-KRM",
+          "gt_normalized": "A42KRM",
+          "exact_match_normalized": false,
+          "levenshtein_normalized": 6,
+          "cer_normalized": 1.0,
+          "exact_match_raw": false,
+          "levenshtein_raw": 7,
+          "cer_raw": 1.0,
+          "edit_ops_normalized": [
+            {
+              "op": "deletion",
+              "gt_char": "A",
+              "pred_char": "",
+              "gt_pos": 0,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "4",
+              "pred_char": "",
+              "gt_pos": 1,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "2",
+              "pred_char": "",
+              "gt_pos": 2,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "K",
+              "pred_char": "",
+              "gt_pos": 3,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "R",
+              "pred_char": "",
+              "gt_pos": 4,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "substitution",
+              "gt_char": "M",
+              "pred_char": "W",
+              "gt_pos": 5,
+              "is_known_ambiguous_pair": false
+            }
+          ]
+        }
+      },
+      {
+        "filename": "vehicle_crop_00.jpg",
+        "role": "Vehicle crop",
+        "psm": 7,
+        "psm_description": "Single text line (PSM 7)",
+        "dimensions": {
+          "width_px": 495,
+          "height_px": 374,
+          "channels": 3
+        },
+        "runs": 3,
+        "deterministic_across_runs": true,
+        "latency_ms": {
+          "runs": [
+            687.33,
+            625.06,
+            627.05
+          ],
+          "first_run_ms": 687.33,
+          "mean_ms": 646.48,
+          "min_ms": 625.06,
+          "max_ms": 687.33
+        },
+        "raw_tokens": [
+          {
+            "text": "o4",
+            "confidence": 0.108802,
+            "confidence_raw_pct": 10.88,
+            "bbox": {
+              "left": 2,
+              "top": 2,
+              "width": 490,
+              "height": 355
+            }
+          }
+        ],
+        "raw_joined_text": "o4",
+        "mean_confidence": 0.108802,
+        "eval_joined": {
+          "raw_text": "o4",
+          "normalized_text": "O4",
+          "gt_raw": "A42-KRM",
+          "gt_normalized": "A42KRM",
+          "exact_match_normalized": false,
+          "levenshtein_normalized": 5,
+          "cer_normalized": 0.8333,
+          "exact_match_raw": false,
+          "levenshtein_raw": 6,
+          "cer_raw": 0.8571,
+          "edit_ops_normalized": [
+            {
+              "op": "substitution",
+              "gt_char": "A",
+              "pred_char": "O",
+              "gt_pos": 0,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "2",
+              "pred_char": "",
+              "gt_pos": 2,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "K",
+              "pred_char": "",
+              "gt_pos": 3,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "R",
+              "pred_char": "",
+              "gt_pos": 4,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "M",
+              "pred_char": "",
+              "gt_pos": 5,
+              "is_known_ambiguous_pair": false
+            }
+          ]
+        }
+      },
+      {
+        "filename": "vehicle_lower_crop.jpg",
+        "role": "Lower vehicle crop",
+        "psm": 7,
+        "psm_description": "Single text line (PSM 7)",
+        "dimensions": {
+          "width_px": 495,
+          "height_px": 187,
+          "channels": 3
+        },
+        "runs": 3,
+        "deterministic_across_runs": true,
+        "latency_ms": {
+          "runs": [
+            449.57,
+            440.09,
+            440.44
+          ],
+          "first_run_ms": 449.57,
+          "mean_ms": 443.37,
+          "min_ms": 440.09,
+          "max_ms": 449.57
+        },
+        "raw_tokens": [],
+        "raw_joined_text": "",
+        "mean_confidence": null,
+        "eval_joined": {
+          "raw_text": "",
+          "normalized_text": "",
+          "gt_raw": "A42-KRM",
+          "gt_normalized": "A42KRM",
+          "exact_match_normalized": false,
+          "levenshtein_normalized": 6,
+          "cer_normalized": 1.0,
+          "exact_match_raw": false,
+          "levenshtein_raw": 7,
+          "cer_raw": 1.0,
+          "edit_ops_normalized": [
+            {
+              "op": "deletion",
+              "gt_char": "A",
+              "pred_char": "",
+              "gt_pos": 0,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "4",
+              "pred_char": "",
+              "gt_pos": 1,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "2",
+              "pred_char": "",
+              "gt_pos": 2,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "K",
+              "pred_char": "",
+              "gt_pos": 3,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "R",
+              "pred_char": "",
+              "gt_pos": 4,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "M",
+              "pred_char": "",
+              "gt_pos": 5,
+              "is_known_ambiguous_pair": false
+            }
+          ]
+        }
+      }
+    ],
+    "psm_8": [
+      {
+        "filename": "candidate_01.jpg",
+        "role": "Original-looking plate",
+        "psm": 8,
+        "psm_description": "Single word (PSM 8)",
+        "dimensions": {
+          "width_px": 134,
+          "height_px": 93,
+          "channels": 3
+        },
+        "runs": 3,
+        "deterministic_across_runs": true,
+        "latency_ms": {
+          "runs": [
+            526.01,
+            521.4,
+            551.89
+          ],
+          "first_run_ms": 526.01,
+          "mean_ms": 533.1,
+          "min_ms": 521.4,
+          "max_ms": 551.89
+        },
+        "raw_tokens": [
+          {
+            "text": "[\"3?@",
+            "confidence": 0.538311,
+            "confidence_raw_pct": 53.83,
+            "bbox": {
+              "left": 0,
+              "top": 0,
+              "width": 134,
+              "height": 93
+            }
+          }
+        ],
+        "raw_joined_text": "[\"3?@",
+        "mean_confidence": 0.538311,
+        "eval_joined": {
+          "raw_text": "[\"3?@",
+          "normalized_text": "[3?@",
+          "gt_raw": "A42-KRM",
+          "gt_normalized": "A42KRM",
+          "exact_match_normalized": false,
+          "levenshtein_normalized": 6,
+          "cer_normalized": 1.0,
+          "exact_match_raw": false,
+          "levenshtein_raw": 7,
+          "cer_raw": 1.0,
+          "edit_ops_normalized": [
+            {
+              "op": "deletion",
+              "gt_char": "A",
+              "pred_char": "",
+              "gt_pos": 0,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "4",
+              "pred_char": "",
+              "gt_pos": 1,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "substitution",
+              "gt_char": "2",
+              "pred_char": "[",
+              "gt_pos": 2,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "substitution",
+              "gt_char": "K",
+              "pred_char": "3",
+              "gt_pos": 3,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "substitution",
+              "gt_char": "R",
+              "pred_char": "?",
+              "gt_pos": 4,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "substitution",
+              "gt_char": "M",
+              "pred_char": "@",
+              "gt_pos": 5,
+              "is_known_ambiguous_pair": false
+            }
+          ]
+        }
+      },
+      {
+        "filename": "candidate_01_adapt.jpg",
+        "role": "Adaptive black-and-white plate",
+        "psm": 8,
+        "psm_description": "Single word (PSM 8)",
+        "dimensions": {
+          "width_px": 134,
+          "height_px": 93,
+          "channels": 1
+        },
+        "runs": 3,
+        "deterministic_across_runs": true,
+        "latency_ms": {
+          "runs": [
+            516.25,
+            505.3,
+            498.7
+          ],
+          "first_run_ms": 516.25,
+          "mean_ms": 506.75,
+          "min_ms": 498.7,
+          "max_ms": 516.25
+        },
+        "raw_tokens": [
+          {
+            "text": "W",
+            "confidence": 0.146823,
+            "confidence_raw_pct": 14.68,
+            "bbox": {
+              "left": 0,
+              "top": 0,
+              "width": 134,
+              "height": 93
+            }
+          }
+        ],
+        "raw_joined_text": "W",
+        "mean_confidence": 0.146823,
+        "eval_joined": {
+          "raw_text": "W",
+          "normalized_text": "W",
+          "gt_raw": "A42-KRM",
+          "gt_normalized": "A42KRM",
+          "exact_match_normalized": false,
+          "levenshtein_normalized": 6,
+          "cer_normalized": 1.0,
+          "exact_match_raw": false,
+          "levenshtein_raw": 7,
+          "cer_raw": 1.0,
+          "edit_ops_normalized": [
+            {
+              "op": "deletion",
+              "gt_char": "A",
+              "pred_char": "",
+              "gt_pos": 0,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "4",
+              "pred_char": "",
+              "gt_pos": 1,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "2",
+              "pred_char": "",
+              "gt_pos": 2,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "K",
+              "pred_char": "",
+              "gt_pos": 3,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "R",
+              "pred_char": "",
+              "gt_pos": 4,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "substitution",
+              "gt_char": "M",
+              "pred_char": "W",
+              "gt_pos": 5,
+              "is_known_ambiguous_pair": false
+            }
+          ]
+        }
+      },
+      {
+        "filename": "vehicle_crop_00.jpg",
+        "role": "Vehicle crop",
+        "psm": 8,
+        "psm_description": "Single word (PSM 8)",
+        "dimensions": {
+          "width_px": 495,
+          "height_px": 374,
+          "channels": 3
+        },
+        "runs": 3,
+        "deterministic_across_runs": true,
+        "latency_ms": {
+          "runs": [
+            614.85,
+            617.78,
+            626.48
+          ],
+          "first_run_ms": 614.85,
+          "mean_ms": 619.7,
+          "min_ms": 614.85,
+          "max_ms": 626.48
+        },
+        "raw_tokens": [
+          {
+            "text": "o4",
+            "confidence": 0.108802,
+            "confidence_raw_pct": 10.88,
+            "bbox": {
+              "left": 2,
+              "top": 2,
+              "width": 490,
+              "height": 355
+            }
+          }
+        ],
+        "raw_joined_text": "o4",
+        "mean_confidence": 0.108802,
+        "eval_joined": {
+          "raw_text": "o4",
+          "normalized_text": "O4",
+          "gt_raw": "A42-KRM",
+          "gt_normalized": "A42KRM",
+          "exact_match_normalized": false,
+          "levenshtein_normalized": 5,
+          "cer_normalized": 0.8333,
+          "exact_match_raw": false,
+          "levenshtein_raw": 6,
+          "cer_raw": 0.8571,
+          "edit_ops_normalized": [
+            {
+              "op": "substitution",
+              "gt_char": "A",
+              "pred_char": "O",
+              "gt_pos": 0,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "2",
+              "pred_char": "",
+              "gt_pos": 2,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "K",
+              "pred_char": "",
+              "gt_pos": 3,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "R",
+              "pred_char": "",
+              "gt_pos": 4,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "M",
+              "pred_char": "",
+              "gt_pos": 5,
+              "is_known_ambiguous_pair": false
+            }
+          ]
+        }
+      },
+      {
+        "filename": "vehicle_lower_crop.jpg",
+        "role": "Lower vehicle crop",
+        "psm": 8,
+        "psm_description": "Single word (PSM 8)",
+        "dimensions": {
+          "width_px": 495,
+          "height_px": 187,
+          "channels": 3
+        },
+        "runs": 3,
+        "deterministic_across_runs": true,
+        "latency_ms": {
+          "runs": [
+            655.03,
+            678.64,
+            672.64
+          ],
+          "first_run_ms": 655.03,
+          "mean_ms": 668.77,
+          "min_ms": 655.03,
+          "max_ms": 678.64
+        },
+        "raw_tokens": [
+          {
+            "text": ";g@i;",
+            "confidence": 0.423019,
+            "confidence_raw_pct": 42.3,
+            "bbox": {
+              "left": 2,
+              "top": 0,
+              "width": 490,
+              "height": 167
+            }
+          }
+        ],
+        "raw_joined_text": ";g@i;",
+        "mean_confidence": 0.423019,
+        "eval_joined": {
+          "raw_text": ";g@i;",
+          "normalized_text": "G@I",
+          "gt_raw": "A42-KRM",
+          "gt_normalized": "A42KRM",
+          "exact_match_normalized": false,
+          "levenshtein_normalized": 6,
+          "cer_normalized": 1.0,
+          "exact_match_raw": false,
+          "levenshtein_raw": 7,
+          "cer_raw": 1.0,
+          "edit_ops_normalized": [
+            {
+              "op": "deletion",
+              "gt_char": "A",
+              "pred_char": "",
+              "gt_pos": 0,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "4",
+              "pred_char": "",
+              "gt_pos": 1,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "2",
+              "pred_char": "",
+              "gt_pos": 2,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "substitution",
+              "gt_char": "K",
+              "pred_char": "G",
+              "gt_pos": 3,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "substitution",
+              "gt_char": "R",
+              "pred_char": "@",
+              "gt_pos": 4,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "substitution",
+              "gt_char": "M",
+              "pred_char": "I",
+              "gt_pos": 5,
+              "is_known_ambiguous_pair": false
+            }
+          ]
+        }
+      }
+    ],
+    "psm_11": [
+      {
+        "filename": "candidate_01.jpg",
+        "role": "Original-looking plate",
+        "psm": 11,
+        "psm_description": "Sparse text without OSD (PSM 11)",
+        "dimensions": {
+          "width_px": 134,
+          "height_px": 93,
+          "channels": 3
+        },
+        "runs": 3,
+        "deterministic_across_runs": true,
+        "latency_ms": {
+          "runs": [
+            442.51,
+            462.55,
+            435.81
+          ],
+          "first_run_ms": 442.51,
+          "mean_ms": 446.96,
+          "min_ms": 435.81,
+          "max_ms": 462.55
+        },
+        "raw_tokens": [],
+        "raw_joined_text": "",
+        "mean_confidence": null,
+        "eval_joined": {
+          "raw_text": "",
+          "normalized_text": "",
+          "gt_raw": "A42-KRM",
+          "gt_normalized": "A42KRM",
+          "exact_match_normalized": false,
+          "levenshtein_normalized": 6,
+          "cer_normalized": 1.0,
+          "exact_match_raw": false,
+          "levenshtein_raw": 7,
+          "cer_raw": 1.0,
+          "edit_ops_normalized": [
+            {
+              "op": "deletion",
+              "gt_char": "A",
+              "pred_char": "",
+              "gt_pos": 0,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "4",
+              "pred_char": "",
+              "gt_pos": 1,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "2",
+              "pred_char": "",
+              "gt_pos": 2,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "K",
+              "pred_char": "",
+              "gt_pos": 3,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "R",
+              "pred_char": "",
+              "gt_pos": 4,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "M",
+              "pred_char": "",
+              "gt_pos": 5,
+              "is_known_ambiguous_pair": false
+            }
+          ]
+        }
+      },
+      {
+        "filename": "candidate_01_adapt.jpg",
+        "role": "Adaptive black-and-white plate",
+        "psm": 11,
+        "psm_description": "Sparse text without OSD (PSM 11)",
+        "dimensions": {
+          "width_px": 134,
+          "height_px": 93,
+          "channels": 1
+        },
+        "runs": 3,
+        "deterministic_across_runs": true,
+        "latency_ms": {
+          "runs": [
+            491.85,
+            475.29,
+            457.08
+          ],
+          "first_run_ms": 491.85,
+          "mean_ms": 474.74,
+          "min_ms": 457.08,
+          "max_ms": 491.85
+        },
+        "raw_tokens": [
+          {
+            "text": "ALR-KR",
+            "confidence": 0.0,
+            "confidence_raw_pct": 0.0,
+            "bbox": {
+              "left": 21,
+              "top": 29,
+              "width": 92,
+              "height": 33
+            }
+          }
+        ],
+        "raw_joined_text": "ALR-KR",
+        "mean_confidence": 0.0,
+        "eval_joined": {
+          "raw_text": "ALR-KR",
+          "normalized_text": "ALRKR",
+          "gt_raw": "A42-KRM",
+          "gt_normalized": "A42KRM",
+          "exact_match_normalized": false,
+          "levenshtein_normalized": 3,
+          "cer_normalized": 0.5,
+          "exact_match_raw": false,
+          "levenshtein_raw": 3,
+          "cer_raw": 0.4286,
+          "edit_ops_normalized": [
+            {
+              "op": "substitution",
+              "gt_char": "4",
+              "pred_char": "L",
+              "gt_pos": 1,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "substitution",
+              "gt_char": "2",
+              "pred_char": "R",
+              "gt_pos": 2,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "M",
+              "pred_char": "",
+              "gt_pos": 5,
+              "is_known_ambiguous_pair": false
+            }
+          ]
+        }
+      },
+      {
+        "filename": "vehicle_crop_00.jpg",
+        "role": "Vehicle crop",
+        "psm": 11,
+        "psm_description": "Sparse text without OSD (PSM 11)",
+        "dimensions": {
+          "width_px": 495,
+          "height_px": 374,
+          "channels": 3
+        },
+        "runs": 3,
+        "deterministic_across_runs": true,
+        "latency_ms": {
+          "runs": [
+            619.15,
+            612.49,
+            605.07
+          ],
+          "first_run_ms": 619.15,
+          "mean_ms": 612.24,
+          "min_ms": 605.07,
+          "max_ms": 619.15
+        },
+        "raw_tokens": [
+          {
+            "text": "_",
+            "confidence": 0.158727,
+            "confidence_raw_pct": 15.87,
+            "bbox": {
+              "left": 0,
+              "top": 0,
+              "width": 125,
+              "height": 299
+            }
+          },
+          {
+            "text": "4",
+            "confidence": 0.177469,
+            "confidence_raw_pct": 17.75,
+            "bbox": {
+              "left": 2,
+              "top": 2,
+              "width": 491,
+              "height": 217
+            }
+          }
+        ],
+        "raw_joined_text": "_ 4",
+        "mean_confidence": 0.168098,
+        "eval_joined": {
+          "raw_text": "_ 4",
+          "normalized_text": "4",
+          "gt_raw": "A42-KRM",
+          "gt_normalized": "A42KRM",
+          "exact_match_normalized": false,
+          "levenshtein_normalized": 5,
+          "cer_normalized": 0.8333,
+          "exact_match_raw": false,
+          "levenshtein_raw": 7,
+          "cer_raw": 1.0,
+          "edit_ops_normalized": [
+            {
+              "op": "deletion",
+              "gt_char": "A",
+              "pred_char": "",
+              "gt_pos": 0,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "2",
+              "pred_char": "",
+              "gt_pos": 2,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "K",
+              "pred_char": "",
+              "gt_pos": 3,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "R",
+              "pred_char": "",
+              "gt_pos": 4,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "M",
+              "pred_char": "",
+              "gt_pos": 5,
+              "is_known_ambiguous_pair": false
+            }
+          ]
+        }
+      },
+      {
+        "filename": "vehicle_lower_crop.jpg",
+        "role": "Lower vehicle crop",
+        "psm": 11,
+        "psm_description": "Sparse text without OSD (PSM 11)",
+        "dimensions": {
+          "width_px": 495,
+          "height_px": 187,
+          "channels": 3
+        },
+        "runs": 3,
+        "deterministic_across_runs": true,
+        "latency_ms": {
+          "runs": [
+            524.46,
+            535.06,
+            597.27
+          ],
+          "first_run_ms": 524.46,
+          "mean_ms": 552.26,
+          "min_ms": 524.46,
+          "max_ms": 597.27
+        },
+        "raw_tokens": [
+          {
+            "text": "i",
+            "confidence": 0.748381,
+            "confidence_raw_pct": 74.84,
+            "bbox": {
+              "left": 4,
+              "top": 0,
+              "width": 8,
+              "height": 17
+            }
+          },
+          {
+            "text": "——",
+            "confidence": 0.424096,
+            "confidence_raw_pct": 42.41,
+            "bbox": {
+              "left": 17,
+              "top": 44,
+              "width": 36,
+              "height": 2
+            }
+          },
+          {
+            "text": "=",
+            "confidence": 0.8143,
+            "confidence_raw_pct": 81.43,
+            "bbox": {
+              "left": 22,
+              "top": 0,
+              "width": 79,
+              "height": 33
+            }
+          },
+          {
+            "text": "——",
+            "confidence": 0.031579,
+            "confidence_raw_pct": 3.16,
+            "bbox": {
+              "left": 364,
+              "top": 102,
+              "width": 34,
+              "height": 5
+            }
+          }
+        ],
+        "raw_joined_text": "i\n\n——\n\n=\n\n——",
+        "mean_confidence": 0.504589,
+        "eval_joined": {
+          "raw_text": "i\n\n——\n\n=\n\n——",
+          "normalized_text": "I=",
+          "gt_raw": "A42-KRM",
+          "gt_normalized": "A42KRM",
+          "exact_match_normalized": false,
+          "levenshtein_normalized": 6,
+          "cer_normalized": 1.0,
+          "exact_match_raw": false,
+          "levenshtein_raw": 11,
+          "cer_raw": 1.5714,
+          "edit_ops_normalized": [
+            {
+              "op": "deletion",
+              "gt_char": "A",
+              "pred_char": "",
+              "gt_pos": 0,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "4",
+              "pred_char": "",
+              "gt_pos": 1,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "2",
+              "pred_char": "",
+              "gt_pos": 2,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "deletion",
+              "gt_char": "K",
+              "pred_char": "",
+              "gt_pos": 3,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "substitution",
+              "gt_char": "R",
+              "pred_char": "I",
+              "gt_pos": 4,
+              "is_known_ambiguous_pair": false
+            },
+            {
+              "op": "substitution",
+              "gt_char": "M",
+              "pred_char": "=",
+              "gt_pos": 5,
+              "is_known_ambiguous_pair": false
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "temporal_full_frames_consistency_psm3": [
+    {
+      "frame_index": 0,
+      "sequence": 3154,
+      "filename": "c:\\GEST.PROY.TI\\Software\\VIGIA_Vision_Systems\\experiments\\live_plate_capture_04d1\\frame_00_seq3154.jpg",
+      "latency_ms": 462.19,
+      "raw_joined_text": "",
+      "mean_confidence": null,
+      "eval_joined": {
+        "raw_text": "",
+        "normalized_text": "",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 6,
+        "cer_normalized": 1.0,
+        "exact_match_raw": false,
+        "levenshtein_raw": 7,
+        "cer_raw": 1.0,
+        "edit_ops_normalized": [
+          {
+            "op": "deletion",
+            "gt_char": "A",
+            "pred_char": "",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "4",
+            "pred_char": "",
+            "gt_pos": 1,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "2",
+            "pred_char": "",
+            "gt_pos": 2,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "K",
+            "pred_char": "",
+            "gt_pos": 3,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "R",
+            "pred_char": "",
+            "gt_pos": 4,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "M",
+            "pred_char": "",
+            "gt_pos": 5,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      }
+    },
+    {
+      "frame_index": 1,
+      "sequence": 3155,
+      "filename": "c:\\GEST.PROY.TI\\Software\\VIGIA_Vision_Systems\\experiments\\live_plate_capture_04d1\\frame_01_seq3155.jpg",
+      "latency_ms": 441.26,
+      "raw_joined_text": "",
+      "mean_confidence": null,
+      "eval_joined": {
+        "raw_text": "",
+        "normalized_text": "",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 6,
+        "cer_normalized": 1.0,
+        "exact_match_raw": false,
+        "levenshtein_raw": 7,
+        "cer_raw": 1.0,
+        "edit_ops_normalized": [
+          {
+            "op": "deletion",
+            "gt_char": "A",
+            "pred_char": "",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "4",
+            "pred_char": "",
+            "gt_pos": 1,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "2",
+            "pred_char": "",
+            "gt_pos": 2,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "K",
+            "pred_char": "",
+            "gt_pos": 3,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "R",
+            "pred_char": "",
+            "gt_pos": 4,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "M",
+            "pred_char": "",
+            "gt_pos": 5,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      }
+    },
+    {
+      "frame_index": 2,
+      "sequence": 3156,
+      "filename": "c:\\GEST.PROY.TI\\Software\\VIGIA_Vision_Systems\\experiments\\live_plate_capture_04d1\\frame_02_seq3156.jpg",
+      "latency_ms": 448.59,
+      "raw_joined_text": "",
+      "mean_confidence": null,
+      "eval_joined": {
+        "raw_text": "",
+        "normalized_text": "",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 6,
+        "cer_normalized": 1.0,
+        "exact_match_raw": false,
+        "levenshtein_raw": 7,
+        "cer_raw": 1.0,
+        "edit_ops_normalized": [
+          {
+            "op": "deletion",
+            "gt_char": "A",
+            "pred_char": "",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "4",
+            "pred_char": "",
+            "gt_pos": 1,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "2",
+            "pred_char": "",
+            "gt_pos": 2,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "K",
+            "pred_char": "",
+            "gt_pos": 3,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "R",
+            "pred_char": "",
+            "gt_pos": 4,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "M",
+            "pred_char": "",
+            "gt_pos": 5,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      }
+    },
+    {
+      "frame_index": 3,
+      "sequence": 3157,
+      "filename": "c:\\GEST.PROY.TI\\Software\\VIGIA_Vision_Systems\\experiments\\live_plate_capture_04d1\\frame_03_seq3157.jpg",
+      "latency_ms": 435.29,
+      "raw_joined_text": "",
+      "mean_confidence": null,
+      "eval_joined": {
+        "raw_text": "",
+        "normalized_text": "",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 6,
+        "cer_normalized": 1.0,
+        "exact_match_raw": false,
+        "levenshtein_raw": 7,
+        "cer_raw": 1.0,
+        "edit_ops_normalized": [
+          {
+            "op": "deletion",
+            "gt_char": "A",
+            "pred_char": "",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "4",
+            "pred_char": "",
+            "gt_pos": 1,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "2",
+            "pred_char": "",
+            "gt_pos": 2,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "K",
+            "pred_char": "",
+            "gt_pos": 3,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "R",
+            "pred_char": "",
+            "gt_pos": 4,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "M",
+            "pred_char": "",
+            "gt_pos": 5,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      }
+    },
+    {
+      "frame_index": 4,
+      "sequence": 3158,
+      "filename": "c:\\GEST.PROY.TI\\Software\\VIGIA_Vision_Systems\\experiments\\live_plate_capture_04d1\\frame_04_seq3158.jpg",
+      "latency_ms": 421.55,
+      "raw_joined_text": "",
+      "mean_confidence": null,
+      "eval_joined": {
+        "raw_text": "",
+        "normalized_text": "",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 6,
+        "cer_normalized": 1.0,
+        "exact_match_raw": false,
+        "levenshtein_raw": 7,
+        "cer_raw": 1.0,
+        "edit_ops_normalized": [
+          {
+            "op": "deletion",
+            "gt_char": "A",
+            "pred_char": "",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "4",
+            "pred_char": "",
+            "gt_pos": 1,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "2",
+            "pred_char": "",
+            "gt_pos": 2,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "K",
+            "pred_char": "",
+            "gt_pos": 3,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "R",
+            "pred_char": "",
+            "gt_pos": 4,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "M",
+            "pred_char": "",
+            "gt_pos": 5,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      }
+    },
+    {
+      "frame_index": 5,
+      "sequence": 3160,
+      "filename": "c:\\GEST.PROY.TI\\Software\\VIGIA_Vision_Systems\\experiments\\live_plate_capture_04d1\\frame_05_seq3160.jpg",
+      "latency_ms": 437.45,
+      "raw_joined_text": "",
+      "mean_confidence": null,
+      "eval_joined": {
+        "raw_text": "",
+        "normalized_text": "",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 6,
+        "cer_normalized": 1.0,
+        "exact_match_raw": false,
+        "levenshtein_raw": 7,
+        "cer_raw": 1.0,
+        "edit_ops_normalized": [
+          {
+            "op": "deletion",
+            "gt_char": "A",
+            "pred_char": "",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "4",
+            "pred_char": "",
+            "gt_pos": 1,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "2",
+            "pred_char": "",
+            "gt_pos": 2,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "K",
+            "pred_char": "",
+            "gt_pos": 3,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "R",
+            "pred_char": "",
+            "gt_pos": 4,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "M",
+            "pred_char": "",
+            "gt_pos": 5,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      }
+    },
+    {
+      "frame_index": 6,
+      "sequence": 3163,
+      "filename": "c:\\GEST.PROY.TI\\Software\\VIGIA_Vision_Systems\\experiments\\live_plate_capture_04d1\\frame_06_seq3163.jpg",
+      "latency_ms": 431.6,
+      "raw_joined_text": "",
+      "mean_confidence": null,
+      "eval_joined": {
+        "raw_text": "",
+        "normalized_text": "",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 6,
+        "cer_normalized": 1.0,
+        "exact_match_raw": false,
+        "levenshtein_raw": 7,
+        "cer_raw": 1.0,
+        "edit_ops_normalized": [
+          {
+            "op": "deletion",
+            "gt_char": "A",
+            "pred_char": "",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "4",
+            "pred_char": "",
+            "gt_pos": 1,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "2",
+            "pred_char": "",
+            "gt_pos": 2,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "K",
+            "pred_char": "",
+            "gt_pos": 3,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "R",
+            "pred_char": "",
+            "gt_pos": 4,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "M",
+            "pred_char": "",
+            "gt_pos": 5,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      }
+    },
+    {
+      "frame_index": 7,
+      "sequence": 3166,
+      "filename": "c:\\GEST.PROY.TI\\Software\\VIGIA_Vision_Systems\\experiments\\live_plate_capture_04d1\\frame_07_seq3166.jpg",
+      "latency_ms": 434.6,
+      "raw_joined_text": "",
+      "mean_confidence": null,
+      "eval_joined": {
+        "raw_text": "",
+        "normalized_text": "",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 6,
+        "cer_normalized": 1.0,
+        "exact_match_raw": false,
+        "levenshtein_raw": 7,
+        "cer_raw": 1.0,
+        "edit_ops_normalized": [
+          {
+            "op": "deletion",
+            "gt_char": "A",
+            "pred_char": "",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "4",
+            "pred_char": "",
+            "gt_pos": 1,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "2",
+            "pred_char": "",
+            "gt_pos": 2,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "K",
+            "pred_char": "",
+            "gt_pos": 3,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "R",
+            "pred_char": "",
+            "gt_pos": 4,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "M",
+            "pred_char": "",
+            "gt_pos": 5,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      }
+    },
+    {
+      "frame_index": 8,
+      "sequence": 3169,
+      "filename": "c:\\GEST.PROY.TI\\Software\\VIGIA_Vision_Systems\\experiments\\live_plate_capture_04d1\\frame_08_seq3169.jpg",
+      "latency_ms": 459.02,
+      "raw_joined_text": "",
+      "mean_confidence": null,
+      "eval_joined": {
+        "raw_text": "",
+        "normalized_text": "",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 6,
+        "cer_normalized": 1.0,
+        "exact_match_raw": false,
+        "levenshtein_raw": 7,
+        "cer_raw": 1.0,
+        "edit_ops_normalized": [
+          {
+            "op": "deletion",
+            "gt_char": "A",
+            "pred_char": "",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "4",
+            "pred_char": "",
+            "gt_pos": 1,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "2",
+            "pred_char": "",
+            "gt_pos": 2,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "K",
+            "pred_char": "",
+            "gt_pos": 3,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "R",
+            "pred_char": "",
+            "gt_pos": 4,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "M",
+            "pred_char": "",
+            "gt_pos": 5,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      }
+    },
+    {
+      "frame_index": 9,
+      "sequence": 3172,
+      "filename": "c:\\GEST.PROY.TI\\Software\\VIGIA_Vision_Systems\\experiments\\live_plate_capture_04d1\\frame_09_seq3172.jpg",
+      "latency_ms": 432.05,
+      "raw_joined_text": "",
+      "mean_confidence": null,
+      "eval_joined": {
+        "raw_text": "",
+        "normalized_text": "",
+        "gt_raw": "A42-KRM",
+        "gt_normalized": "A42KRM",
+        "exact_match_normalized": false,
+        "levenshtein_normalized": 6,
+        "cer_normalized": 1.0,
+        "exact_match_raw": false,
+        "levenshtein_raw": 7,
+        "cer_raw": 1.0,
+        "edit_ops_normalized": [
+          {
+            "op": "deletion",
+            "gt_char": "A",
+            "pred_char": "",
+            "gt_pos": 0,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "4",
+            "pred_char": "",
+            "gt_pos": 1,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "2",
+            "pred_char": "",
+            "gt_pos": 2,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "K",
+            "pred_char": "",
+            "gt_pos": 3,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "R",
+            "pred_char": "",
+            "gt_pos": 4,
+            "is_known_ambiguous_pair": false
+          },
+          {
+            "op": "deletion",
+            "gt_char": "M",
+            "pred_char": "",
+            "gt_pos": 5,
+            "is_known_ambiguous_pair": false
+          }
+        ]
+      }
+    }
+  ]
+}
